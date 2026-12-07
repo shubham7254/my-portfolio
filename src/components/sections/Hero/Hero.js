@@ -4,7 +4,7 @@ import './Hero.css';
 const Hero = () => {
   const [displayText, setDisplayText] = useState('');
   const [isTypingDone, setIsTypingDone] = useState(false);
-  const fullText = 'AI Engineer';
+  const fullText = 'Data Scientist';
 
   useEffect(() => {
     let index = 0;
@@ -41,7 +41,7 @@ const Hero = () => {
       <div className="hero-content">
         <div className="hero-label">
           <span className="hero-label-dot"></span>
-          Available for opportunities
+          Data Scientist @ Ford
         </div>
         
         <h1 className="hero-name">
@@ -54,7 +54,7 @@ const Hero = () => {
         </div>
         
         <p className="hero-subtitle">
-          Specializing in Healthcare AI, NLP, and Computer Vision.
+          Building machine learning for vehicle prognostics, with a background in Healthcare AI, NLP, and Computer Vision.
           Building intelligent systems that make a meaningful difference.
         </p>
         

@@ -5,7 +5,7 @@ import './About.css';
 const About = () => {
   const stats = [
     { number: "7+", label: "AI/ML Projects" },
-    { number: "3", label: "Years Learning" },
+    { number: "3+", label: "Years Experience" },
     { number: "5+", label: "Technologies" }
   ];
 
@@ -25,18 +25,18 @@ const About = () => {
           </div>
           <div className="about-text">
             <p>
-              I'm a dedicated AI Engineering student with a passion for solving real-world problems through 
-              intelligent systems. My journey began with curiosity about how machines can learn and has evolved 
-              into expertise in healthcare AI, natural language processing, and computer vision.
+              I'm a Data Scientist at Ford Motor Company on the Prognostics team, where I build machine learning
+              models and data pipelines on connected-vehicle data to make vehicles more reliable.
             </p>
             <p>
-              Currently pursuing my degree while actively building projects that demonstrate practical 
-              applications of AI in healthcare, legal tech, and autonomous systems. I believe in continuous 
-              learning and staying current with the latest developments in AI/ML.
+              I earned my Master of Science in Artificial Intelligence from the University of Michigan-Dearborn in
+              May 2026, where I worked as a Graduate Research Assistant on NIH-funded AI research for early
+              Alzheimer's detection. Before that, I shipped production computer vision systems as a Machine
+              Learning Engineer.
             </p>
             <p>
-              <strong>What drives me:</strong> Creating AI solutions that have meaningful impact on people's lives, 
-              particularly in healthcare where technology can truly make a difference.
+              <strong>What drives me:</strong> Turning messy real-world data into AI solutions that have a
+              meaningful impact, from healthcare to the vehicles people rely on every day.
             </p>
           </div>
         </div>

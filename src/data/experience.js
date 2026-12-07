@@ -1,9 +1,22 @@
 const experiences = [
   {
+    id: "ford-data-scientist",
+    title: "Data Scientist",
+    company: "Ford Motor Company",
+    dates: "Sep 2026 – Present",
+    location: "Dearborn, MI · On-site",
+    description: [
+      "Member of the Prognostics team, developing data-driven solutions to improve vehicle health and reliability.",
+      "Building machine learning models on large-scale connected-vehicle and CAN bus data using GCP and BigQuery.",
+      "Designing metrics to evaluate model performance and building data-gathering pipelines for vehicle data.",
+    ],
+    tags: ["Data Science", "Machine Learning", "GCP", "BigQuery", "CAN Bus", "Prognostics", "Python"],
+  },
+  {
     id: "gra-alzheimers",
     title: "Graduate Research Assistant",
     company: "University of Michigan-Dearborn College of Engineering and Computer Science",
-    dates: "Sep 2025 – Present",
+    dates: "Sep 2025 – Sep 2026",
     location: "Dearborn, MI · Hybrid",
     description: [
       "Contributed to an NIH-funded research project focused on AI-driven disease prognosis and driving-behavior analysis for early Alzheimer's detection.",

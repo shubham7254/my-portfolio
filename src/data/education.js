@@ -16,13 +16,13 @@ export const publicationsData = [
 export const educationData = [
   {
     id: 1,
-    year: "2024 – 2026",
+    year: "2024 – May 2026",
     degree: "Master of Science in Artificial Intelligence",
     school: "University of Michigan-Dearborn, USA",
     details: [
-      "Graduate coursework focused on Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
-      "Projects include medical image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
-      "Research interest in Healthcare AI, Large Language Models, and Explainability in Medical ML."
+      "Completed graduate coursework in Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
+      "Projects included medical image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
+      "Research focus on Healthcare AI, Large Language Models, and Explainability in Medical ML."
     ]
   },
   {

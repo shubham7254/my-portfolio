@@ -46,6 +46,9 @@ export const skillsData = [
       { name: "Git", level: 88 },
       { name: "Docker", level: 72 },
       { name: "AWS", level: 70 },
+      { name: "GCP", level: 80 },
+      { name: "BigQuery", level: 82 },
+      { name: "SQL", level: 88 },
       { name: "Flask", level: 78 },
       { name: "Streamlit", level: 85 }
     ]
