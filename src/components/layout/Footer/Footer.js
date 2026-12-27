@@ -11,7 +11,7 @@ const Footer = () => {
           &copy; {currentYear} Shubham Jagtap. Built with passion for AI and innovation.
         </p>
         <p className="footer-subtext">
-          Open to opportunities • Ready to make an impact
+          Data Scientist @ Ford
         </p>
       </div>
     </footer>

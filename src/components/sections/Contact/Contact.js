@@ -90,10 +90,10 @@ const Contact = () => {
         <div className="availability-banner">
           <h3>
             <i className="fas fa-check-circle"></i>
-            Available for Opportunities
+            Open to Conversations
           </h3>
-          <p>I'm actively seeking internships, entry-level positions, and collaboration opportunities in AI/ML. 
-          Let's discuss how I can contribute to your team!</p>
+          <p>I'm a Data Scientist at Ford, and I'm always happy to talk about AI/ML, research, and collaboration ideas.
+          Send me a message and let's connect!</p>
         </div>
         
         <div className="contact-content">
