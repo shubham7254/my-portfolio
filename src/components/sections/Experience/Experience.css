@@ -1,101 +1,114 @@
-.experience-list {
-  max-width: 800px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
+.experience {
+  padding-top: 0;
 }
 
-.experience-item {
-  background: var(--bg-card);
-  border-left: 2px solid var(--border-default);
-  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-  padding: var(--space-6);
-  transition: all var(--transition-normal);
+.roles {
+  list-style: none;
+  /* a dashed lane line runs down the left, one marker per role */
+  background: repeating-linear-gradient(var(--ink-soft) 0 18px, transparent 18px 34px) 6px 12px / 3px calc(100% - 12px) no-repeat;
 }
 
-.experience-item:hover {
-  border-left-color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.experience-year {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: var(--space-2);
-}
-
-.experience-title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  margin-bottom: var(--space-1);
-}
-
-.experience-company {
-  color: var(--text-muted);
-  font-weight: var(--font-weight-normal);
-  font-size: var(--font-size-base);
-}
-
-.experience-location {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--space-4);
-}
-
-.experience-details {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
-}
-
-.experience-details p {
-  margin-bottom: var(--space-2);
-  padding-left: var(--space-4);
+.role {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 20px clamp(28px, 5vw, 80px);
+  padding: 0 0 clamp(40px, 5vw, 64px) clamp(36px, 4.5vw, 64px);
 }
 
-.experience-details p::before {
+.role::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.6em;
-  width: 4px;
-  height: 4px;
-  background: var(--text-muted);
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--ink);
   border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 6px var(--paper);
 }
 
-.experience-details p:last-child {
-  margin-bottom: 0;
+.role-current::before {
+  background: var(--maize);
 }
 
-.experience-tags {
-  margin-top: var(--space-4);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.role-dates {
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
-.experience-tags .tag {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border: 1px solid var(--border-subtle);
-  transition: all var(--transition-normal);
+.role-title {
+  margin-top: 10px;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-.experience-tags .tag:hover {
-  border-color: var(--border-default);
-  color: var(--text-secondary);
+.role-current .role-title {
+  font-size: clamp(1.875rem, 3.6vw, 2.75rem);
 }
 
-@media (max-width: 768px) {
-  .experience-item {
-    padding: var(--space-4);
+.role-company {
+  margin-top: 8px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.role-location,
+.role-tags {
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.role-points li + li {
+  margin-top: 12px;
+}
+
+.role-tags {
+  margin-top: 18px;
+}
+
+.role-current .role-points {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+.other-title {
+  padding-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--rule);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.other {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(28px, 5vw, 80px);
+  margin-top: 24px;
+}
+
+.other .role-dates {
+  color: var(--ink-soft);
+}
+
+.other .role-title {
+  margin-top: 6px;
+  font-size: 1.1875rem;
+}
+
+.other .role-company {
+  margin-top: 4px;
+}
+
+.other .role-body {
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .role,
+  .other {
+    grid-template-columns: 1fr;
   }
 }

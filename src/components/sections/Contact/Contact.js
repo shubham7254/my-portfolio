@@ -1,232 +1,134 @@
 import React, { useState } from 'react';
-import FadeInSection from '../../common/FadeInSection/FadeInSection';
+import Icon from '../../common/Icon/Icon';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../../data/links';
 import './Contact.css';
 
+const emptyForm = { name: '', email: '', message: '' };
+
+const fields = [
+  { name: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  { name: 'message', label: 'Message' }
+];
+
+const validate = ({ name, email, message }) => {
+  const errors = {};
+  if (!name.trim()) errors.name = 'Enter your name';
+  if (!email.trim()) errors.email = 'Enter your email address';
+  else if (!/\S+@\S+\.\S+/.test(email)) errors.email = 'Enter an email address like name@example.com';
+  if (!message.trim()) errors.message = 'Write a message';
+  return errors;
+};
+
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState(emptyForm);
   const [formErrors, setFormErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | failed
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-    // Clear error when user starts typing
-    if (formErrors[name]) {
-      setFormErrors(prev => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const validateForm = () => {
-    const errors = {};
-    if (!formData.name.trim()) errors.name = 'Name is required';
-    if (!formData.email.trim()) errors.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) errors.email = 'Email is invalid';
-    if (!formData.message.trim()) errors.message = 'Message is required';
-    return errors;
+  const handleInputChange = ({ target: { name, value } }) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleSubmit = async (e) => {
-    const errors = validateForm();
+    e.preventDefault();
+    const form = e.currentTarget;
+    const errors = validate(formData);
     setFormErrors(errors);
-    
-    if (Object.keys(errors).length > 0) {
-      e.preventDefault(); // Only prevent submission if there are validation errors
-      const firstErrorField = Object.keys(errors)[0];
-      document.querySelector(`[name="${firstErrorField}"]`)?.focus();
+
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      form.elements[firstError].focus();
       return;
     }
 
-    // If no errors, let the form submit naturally to Netlify
-    // Don't call e.preventDefault() here
-    
-    setIsSubmitting(true);
-    
-    // Optional: Show success message after form submission
-    setTimeout(() => {
-      alert('Thank you for your message! I\'ll get back to you soon.');
-      setFormData({ name: '', email: '', message: '' });
-      setIsSubmitting(false);
-    }, 1000);
+    setStatus('sending');
+    try {
+      // Netlify Forms accepts a URL-encoded POST to any page on the site
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString()
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setFormData(emptyForm);
+      setStatus('sent');
+    } catch (error) {
+      console.error('Contact form error:', error);
+      setStatus('failed');
+    }
   };
 
-  const contactItems = [
-    {
-      icon: "fas fa-envelope",
-      title: "Email",
-      content: "jshubham@umich.edu",
-      href: "mailto:jshubham@umich.edu"
-    },
-    {
-      icon: "fas fa-map-marker-alt",
-      title: "Location",
-      content: "Dearborn, Michigan, USA"
-    },
-    {
-      icon: "fab fa-linkedin",
-      title: "LinkedIn",
-      content: "linkedin.com/in/shubhamjagtap",
-      href: "https://www.linkedin.com/in/jshubham17/"
-    }
-  ];
-
-  const socialLinks = [
-    { href: "https://github.com/shubham7254", icon: "fab fa-github" },
-    { href: "https://www.linkedin.com/in/jshubham17/", icon: "fab fa-linkedin" },
-    { href: "mailto:jshubham@umich.edu", icon: "fas fa-envelope" },
-  ];
-
   return (
-    <FadeInSection>
-      <section id="contact" className="section">
-        <h2 className="section-title">Let's Connect</h2>
-        
-        <div className="availability-banner">
-          <h3>
-            <i className="fas fa-check-circle"></i>
-            Open to Conversations
-          </h3>
-          <p>I'm a Data Scientist at Ford, and I'm always happy to talk about AI/ML, research, and collaboration ideas.
-          Send me a message and let's connect!</p>
-        </div>
-        
-        <div className="contact-content">
-          <div className="contact-info">
-            {contactItems.map((item, index) => (
-              <div key={index} className="contact-item">
-                <div className="contact-icon">
-                  <i className={item.icon}></i>
-                </div>
-                <div className="contact-details">
-                  <h4>{item.title}</h4>
-                  {item.href ? (
-                    <a href={item.href} target="_blank" rel="noopener noreferrer">
-                      {item.content}
-                    </a>
-                  ) : (
-                    <p>{item.content}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="contact-form-section">
-            <div className="contact-form-container">
-              <h3 className="contact-form-title">Quick Message</h3>
-              <form 
-                name="contact"
-                method="POST"
-                data-netlify="true"
-                data-netlify-honeypot="bot-field"
-                className="contact-form" 
-                onSubmit={handleSubmit}
-              >
-                {/* Hidden fields required for Netlify Forms */}
-                <input type="hidden" name="form-name" value="contact" />
-                <input type="hidden" name="bot-field" />
-                
-                <div className="form-group">
-                  <label htmlFor="name" className="form-label">
-                    Full Name <span className="required" aria-label="required">*</span>
-                  </label>
-                  <input 
-                    id="name"
-                    type="text" 
-                    name="name"
-                    placeholder="Enter your full name" 
-                    required 
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className={`form-input ${formErrors.name ? 'form-input-error' : ''}`}
-                    aria-describedby={formErrors.name ? 'name-error' : undefined}
-                  />
-                  {formErrors.name && (
-                    <span id="name-error" className="form-error" role="alert">
-                      {formErrors.name}
-                    </span>
-                  )}
-                </div>
-                
-                <div className="form-group">
-                  <label htmlFor="email" className="form-label">
-                    Email Address <span className="required" aria-label="required">*</span>
-                  </label>
-                  <input 
-                    id="email"
-                    type="email" 
-                    name="email"
-                    placeholder="Enter your email address" 
-                    required 
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className={`form-input ${formErrors.email ? 'form-input-error' : ''}`}
-                    aria-describedby={formErrors.email ? 'email-error' : undefined}
-                  />
-                  {formErrors.email && (
-                    <span id="email-error" className="form-error" role="alert">
-                      {formErrors.email}
-                    </span>
-                  )}
-                </div>
-                
-                <div className="form-group">
-                  <label htmlFor="message" className="form-label">
-                    Message <span className="required" aria-label="required">*</span>
-                  </label>
-                  <textarea 
-                    id="message"
-                    name="message"
-                    placeholder="Your message here..." 
-                    rows="4" 
-                    required 
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    className={`form-textarea ${formErrors.message ? 'form-input-error' : ''}`}
-                    aria-describedby={formErrors.message ? 'message-error' : undefined}
-                  />
-                  {formErrors.message && (
-                    <span id="message-error" className="form-error" role="alert">
-                      {formErrors.message}
-                    </span>
-                  )}
-                </div>
-                
-                <button 
-                  type="submit" 
-                  className="btn btn-primary form-submit"
-                  disabled={isSubmitting}
-                >
-                  <i className={isSubmitting ? "fas fa-spinner fa-spin" : "fas fa-paper-plane"}></i>
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-        
-        <div className="social-links">
-          {socialLinks.map((link, index) => (
-            <a 
-              key={index}
-              href={link.href} 
-              className="social-link" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              aria-label={`Visit my ${link.icon.includes('github') ? 'GitHub' : link.icon.includes('linkedin') ? 'LinkedIn' : link.icon.includes('envelope') ? 'Email' : 'Twitter'}`}
-            >
-              <i className={link.icon}></i>
+    <section id="contact" className="band contact">
+      <div>
+        <h2 className="band-title">Let's connect</h2>
+        <p className="contact-lead">
+          I'm a Data Scientist at Ford, and I'm always happy to talk about AI/ML, research, and collaboration
+          ideas. Send me a message and let's connect!
+        </p>
+        <ul className="contact-links">
+          <li><a href={`mailto:${EMAIL}`}><Icon name="mail" /> {EMAIL}</a></li>
+          <li>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+              <Icon name="linkedin" /> linkedin.com/in/jshubham17
             </a>
-          ))}
-        </div>
-      </section>
-    </FadeInSection>
+          </li>
+          <li>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              <Icon name="github" /> github.com/shubham7254
+            </a>
+          </li>
+        </ul>
+        <p>Dearborn, Michigan, USA</p>
+      </div>
+
+      <form
+        name="contact"
+        method="POST"
+        data-netlify="true"
+        data-netlify-honeypot="bot-field"
+        className="contact-form"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <input type="hidden" name="form-name" value="contact" />
+        <input type="hidden" name="bot-field" />
+
+        {fields.map(({ name, label, ...inputProps }) => {
+          const Field = name === 'message' ? 'textarea' : 'input';
+          const error = formErrors[name];
+          return (
+            <div key={name} className="form-field">
+              <label htmlFor={name}>{label}</label>
+              <Field
+                id={name}
+                name={name}
+                rows={name === 'message' ? 5 : undefined}
+                required
+                value={formData[name]}
+                onChange={handleInputChange}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${name}-error` : undefined}
+                {...inputProps}
+              />
+              {error && <p id={`${name}-error`} className="form-error">{error}</p>}
+            </div>
+          );
+        })}
+
+        <button type="submit" className="btn btn-solid" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending…' : 'Send message'}
+        </button>
+
+        <p className="form-status" role="status">
+          {status === 'sent' && "Message sent. I'll get back to you soon."}
+          {status === 'failed' && (
+            <>Your message didn't send. Please email me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</>
+          )}
+        </p>
+      </form>
+    </section>
   );
 };
 

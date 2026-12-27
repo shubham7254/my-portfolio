@@ -40,6 +40,7 @@ const experiences = [
   },
   {
     id: "campus-store-bn",
+    secondary: true, // listed under "Other roles"
     title: "Campus Store Team Member (Part-Time)",
     company: "Barnes & Noble Education, Inc.",
     dates: "Oct 2024 – Jul 2025",
@@ -67,6 +68,7 @@ const experiences = [
   },
   {
     id: "android-developer-exposys",
+    secondary: true, // listed under "Other roles"
     title: "Android Developer Intern",
     company: "Exposys Data Labs",
     dates: "May 2021 – May 2021",

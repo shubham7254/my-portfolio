@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ragApiService from '../../../services/ragApi';
+import Icon from '../Icon/Icon';
 import './ChatWidget.css';
 
 const ChatWidget = () => {
@@ -29,6 +30,15 @@ const ChatWidget = () => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus();
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen]);
 
   const loadSampleQuestions = async () => {
@@ -98,13 +108,14 @@ const ChatWidget = () => {
       <button 
         className={`chat-button ${isOpen ? 'chat-button-open' : ''}`}
         onClick={toggleChat}
-        aria-label="Chat with AI about Shubham"
+        aria-label={isOpen ? 'Close chat' : 'Ask about Shubham'}
+        aria-expanded={isOpen}
       >
         {isOpen ? (
-          <i className="fas fa-times"></i>
+          <Icon name="close" />
         ) : (
           <>
-            <i className="fas fa-comments"></i>
+            <Icon name="chat" />
             <span className="chat-button-text">Ask about Shubham</span>
           </>
         )}
@@ -112,12 +123,11 @@ const ChatWidget = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="chat-window">
+        <div className="chat-window" role="dialog" aria-label="Ask about Shubham">
           <div className="chat-header">
             <div className="chat-header-content">
-              <i className="fas fa-robot"></i>
               <div>
-                <h4>Ask about Shubham</h4>
+                <h2>Ask about Shubham</h2>
                 <span>AI-powered assistant</span>
               </div>
             </div>
@@ -126,11 +136,11 @@ const ChatWidget = () => {
               onClick={toggleChat}
               aria-label="Close chat"
             >
-              <i className="fas fa-times"></i>
+              <Icon name="close" />
             </button>
           </div>
 
-          <div className="chat-messages">
+          <div className="chat-messages" aria-live="polite">
             {messages.map((message, index) => (
               <div 
                 key={index} 
@@ -189,7 +199,8 @@ const ChatWidget = () => {
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask about Shubham's experience, projects, or skills..."
+              aria-label="Your question"
+              placeholder="Ask a question"
               rows="1"
               disabled={isLoading}
             />
@@ -199,7 +210,7 @@ const ChatWidget = () => {
               className="send-button"
               aria-label="Send message"
             >
-              <i className="fas fa-paper-plane"></i>
+              <Icon name="send" />
             </button>
           </div>
         </div>

@@ -1,48 +1,46 @@
-import React from "react";
-import FadeInSection from '../../common/FadeInSection/FadeInSection';
-import experiences from "../../../data/experience";
-import "./Experience.css";
+import React from 'react';
+import experiences from '../../../data/experience';
+import './Experience.css';
 
-const Experience = () => {
-  return (
-    <FadeInSection>
-      <section id="experience" className="section" aria-label="Professional Experience">
-        <h2 className="section-title">Experience</h2>
-        <p className="section-subtitle">Professional and research background</p>
+const mainRoles = experiences.filter((exp) => !exp.secondary);
+const otherRoles = experiences.filter((exp) => exp.secondary);
 
-        <div className="experience-list">
-          {experiences.map((exp) => (
-            <div key={exp.id} className="experience-item">
-              <div className="experience-year">
-                {exp.dates}
-              </div>
-              <h3 className="experience-title">
-                {exp.title}{" "}
-                <span className="experience-company">
-                  @ {exp.company}
-                </span>
-              </h3>
-              <div className="experience-location">
-                {exp.location}
-              </div>
+const Role = ({ exp }) => (
+  <>
+    <div className="role-head">
+      <p className="role-dates">{exp.dates}</p>
+      <h3 className="role-title">{exp.title}</h3>
+      <p className="role-company">{exp.company}</p>
+      <p className="role-location">{exp.location.replace(' · ', ', ')}</p>
+    </div>
+    <div className="role-body">
+      <ul className="role-points">
+        {exp.description.map((point) => <li key={point}>{point}</li>)}
+      </ul>
+      <p className="role-tags">{exp.tags.join(', ')}</p>
+    </div>
+  </>
+);
 
-              <div className="experience-details">
-                {exp.description?.map((desc, idx) => (
-                  <p key={idx}>{desc}</p>
-                ))}
-              </div>
+const Experience = () => (
+  <section id="experience" className="band experience">
+    <h2 className="band-title">Experience</h2>
 
-              <div className="experience-tags">
-                {exp.tags?.map((tag, idx) => (
-                  <span key={idx} className="tag">{tag}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </FadeInSection>
-  );
-};
+    <ol className="roles">
+      {mainRoles.map((exp) => (
+        <li key={exp.id} className={`role ${/present/i.test(exp.dates) ? 'role-current' : ''}`}>
+          <Role exp={exp} />
+        </li>
+      ))}
+    </ol>
+
+    <h3 className="other-title">Other roles</h3>
+    <ul className="other">
+      {otherRoles.map((exp) => (
+        <li key={exp.id}><Role exp={exp} /></li>
+      ))}
+    </ul>
+  </section>
+);
 
 export default Experience;
