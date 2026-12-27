@@ -34,7 +34,7 @@ const ChatWidget = () => {
   const loadSampleQuestions = async () => {
     try {
       const questions = await ragApiService.getSampleQuestions();
-      setSampleQuestions(questions.sample_questionsslice(0, 3)); // Show only first 3
+      setSampleQuestions(questions.sample_questions.slice(0, 3)); // Show only first 3
     } catch (error) {
       console.error('Failed to load sample questions:', error);
     }
