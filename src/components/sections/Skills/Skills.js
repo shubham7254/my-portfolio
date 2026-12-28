@@ -3,20 +3,22 @@ import { skillsData } from '../../../data/skills';
 import './Skills.css';
 
 const Skills = () => (
-  <section id="skills" className="band skills">
+  <section id="skills" className="band">
     <h2 className="band-title">Skills</h2>
-    <div className="skills-grid">
+    <dl className="skills">
       {skillsData.map((group) => (
         <div key={group.id}>
-          <h3>{group.category}</h3>
-          <ul>
-            {[...group.skills]
-              .sort((a, b) => b.level - a.level)
-              .map((skill) => <li key={skill.name}>{skill.name}</li>)}
-          </ul>
+          <dt>{group.category}</dt>
+          <dd>
+            <ul>
+              {[...group.skills]
+                .sort((a, b) => b.level - a.level)
+                .map((skill) => <li key={skill.name}>{skill.name}</li>)}
+            </ul>
+          </dd>
         </div>
       ))}
-    </div>
+    </dl>
   </section>
 );
 

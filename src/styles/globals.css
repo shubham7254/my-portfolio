@@ -1,6 +1,6 @@
 @font-face {
-  font-family: 'Overpass';
-  src: url('../fonts/overpass-latin-wght-normal.woff2') format('woff2');
+  font-family: 'Hanken Grotesk';
+  src: url('../fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -21,8 +21,8 @@ html {
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font: 400 1.0625rem/1.6 var(--font);
   overflow-x: clip;
 }
@@ -60,22 +60,39 @@ p {
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* Full-width bands with a shared content column */
+/* Every section: heading in the left column, content in the right */
 .band {
-  padding-block: clamp(64px, 9vw, 128px);
-  padding-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 32px clamp(24px, 4vw, 64px);
+  margin-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
+  padding-block: clamp(56px, 7.5vw, 112px);
+  border-top: 1px solid var(--rule);
 }
 
 .band-title {
-  font-size: clamp(2rem, 4.4vw, 3.25rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  margin-bottom: clamp(28px, 4vw, 56px);
+  font-size: clamp(1.75rem, 2.7vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 861px) {
+  .band-title {
+    position: sticky;
+    top: calc(var(--nav-height) + 24px);
+    align-self: start;
+  }
+}
+
+@media (max-width: 860px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .btn {
@@ -84,32 +101,31 @@ p {
   justify-content: center;
   gap: 10px;
   min-height: 50px;
-  padding: 0 24px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 600;
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .btn-solid {
-  background: var(--ink);
-  color: #fff;
+  background: var(--text);
+  color: var(--bg);
 }
 
 .btn-solid:hover {
-  background: #333b48;
+  background: #cfd3da;
 }
 
 .btn-outline {
-  border-color: var(--ink);
+  border-color: var(--field);
 }
 
 .btn-outline:hover {
-  background: var(--ink);
-  color: #fff;
+  background: var(--raised-hover);
 }
 
 .skip-link {
@@ -118,8 +134,8 @@ p {
   left: 10px;
   z-index: 200;
   padding: 10px 16px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--text);
+  color: var(--bg);
   transform: translateY(-200%);
 }
 

@@ -1,114 +1,66 @@
-.experience {
-  padding-top: 0;
-}
-
-.roles {
-  list-style: none;
-  /* a dashed lane line runs down the left, one marker per role */
-  background: repeating-linear-gradient(var(--ink-soft) 0 18px, transparent 18px 34px) 6px 12px / 3px calc(100% - 12px) no-repeat;
-}
-
 .role {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 20px clamp(28px, 5vw, 80px);
-  padding: 0 0 clamp(40px, 5vw, 64px) clamp(36px, 4.5vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 16px clamp(24px, 3vw, 48px);
+  padding-block: 32px;
+  border-top: 1px solid var(--rule);
 }
 
-.role::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 3px;
-  width: 15px;
-  height: 15px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 6px var(--paper);
+.role:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
-.role-current::before {
-  background: var(--maize);
+.role h3 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.role-dates {
-  font-weight: 700;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-
-.role-title {
-  margin-top: 10px;
-  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.role-current .role-title {
-  font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+.role-current h3 {
+  font-size: clamp(1.75rem, 2.7vw, 2.25rem);
+  letter-spacing: -0.025em;
 }
 
 .role-company {
-  margin-top: 8px;
-  font-weight: 600;
+  margin: 6px 0;
+  font-weight: 500;
   line-height: 1.4;
 }
 
-.role-location,
-.role-tags {
-  color: var(--ink-soft);
+.role-current .role-company {
+  color: var(--accent);
+}
+
+.role-meta {
+  color: var(--soft);
   font-size: 1rem;
 }
 
-.role-points li + li {
-  margin-top: 12px;
+.role li + li {
+  margin-top: 10px;
 }
 
 .role-tags {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
-.role-current .role-points {
-  font-size: 1.1875rem;
-  line-height: 1.55;
-}
-
-.other-title {
-  padding-top: clamp(28px, 4vw, 44px);
+.other-roles {
   border-top: 1px solid var(--rule);
-  font-size: 1.25rem;
-  font-weight: 800;
 }
 
-.other {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px clamp(28px, 5vw, 80px);
-  margin-top: 24px;
+.other-roles summary {
+  padding: 18px 0;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.other .role-dates {
-  color: var(--ink-soft);
+.other-roles summary:hover {
+  color: var(--accent);
 }
 
-.other .role-title {
-  margin-top: 6px;
-  font-size: 1.1875rem;
-}
-
-.other .role-company {
-  margin-top: 4px;
-}
-
-.other .role-body {
-  margin-top: 14px;
-}
-
-@media (max-width: 760px) {
-  .role,
-  .other {
+@media (max-width: 640px) {
+  .role {
     grid-template-columns: 1fr;
   }
 }

@@ -3,33 +3,30 @@ import { educationData, publicationsData } from '../../../data/education';
 import './Education.css';
 
 const Education = () => (
-  <section id="education" className="band education">
+  <section id="education" className="band">
     <h2 className="band-title">Education</h2>
-    <div className="degrees">
-      {educationData.map((item) => (
-        <article key={item.id}>
-          <p className="degree-year">{item.year}</p>
-          <h3 className="degree-title">{item.degree}</h3>
-          <p className="degree-school">{item.school}</p>
-          <ul>
-            {item.details.map((detail) => <li key={detail}>{detail}</li>)}
-          </ul>
+    <div>
+      <div className="degrees">
+        {educationData.map((item) => (
+          <article key={item.id}>
+            <h3>{item.degree}</h3>
+            <p>{item.school}</p>
+            <p className="education-soft">{item.year}</p>
+            <ul className="education-soft">
+              {item.details.map((detail) => <li key={detail}>{detail}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      {publicationsData.map((pub) => (
+        <article key={pub.id} className="publication">
+          <h3>{pub.title}</h3>
+          <p>{pub.venue}. {pub.date}</p>
+          {pub.description.map((line) => <p key={line} className="education-soft">{line}</p>)}
         </article>
       ))}
     </div>
-
-    {publicationsData.map((pub) => (
-      <article key={pub.id} className="publication">
-        <div>
-          <p className="publication-venue">{pub.venue}</p>
-          <p>{pub.date}</p>
-        </div>
-        <div>
-          <h3>{pub.title}</h3>
-          {pub.description.map((line) => <p key={line}>{line}</p>)}
-        </div>
-      </article>
-    ))}
   </section>
 );
 

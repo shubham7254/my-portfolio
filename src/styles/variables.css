@@ -1,23 +1,19 @@
 :root {
-  /* Sky colours are sampled from the hero photo so the type can run across its edge */
-  --sky-top: #5386c6;
-  --sky: #87c6f7;
-  --sky-pale: #cfeafb;
+  color-scheme: dark;
 
-  --ink: #14181f;
-  --ink-soft: #4b5462;
-  --asphalt: #20242b;
-  --asphalt-raised: #2c313a;
-  --on-dark-soft: #b9c0cb;
-  --maize: #ffcb05;
-  --blue: #1f5fae;
-  --paper: #ffffff;
-  --rule: #d9dee5;
-  --error: #b3261e;
+  --bg: #0b0c0e;
+  --raised: #141619;
+  --raised-hover: #1b1e22;
+  --text: #f3f4f6;
+  --soft: #a5abb5;
+  --rule: #292d33;
+  --field: #6d7480;
+  --accent: #ff6b4a;
+  --error: #ff9b8a;
 
-  --font: 'Overpass', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --gutter: max(20px, 5vw);
   --measure: 1240px;
   --nav-height: 68px;
-  --radius: 14px;
+  --radius: 12px;
 }

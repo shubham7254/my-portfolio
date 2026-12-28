@@ -1,18 +1,10 @@
 .footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
-  padding-block: 32px 104px;
-  padding-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
-  background: var(--asphalt);
-  color: var(--on-dark-soft);
+  gap: 6px 40px;
+  margin-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
+  padding-block: 28px 100px;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
   font-size: 1rem;
-}
-
-.footer a {
-  color: #fff;
-}
-
-.footer :focus-visible {
-  outline-color: var(--maize);
 }
