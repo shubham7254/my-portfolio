@@ -1,13 +1,13 @@
 export const publicationsData = [
   {
     id: 1,
-    title: "Legal Document Summarization Using LegalBERT & DistilBART",
-    venue: "IEEE Xplore",
-    date: "Published: Jun 2023",
+    title: "Legal Data Assistive Tool Using Deep Learning",
+    venue: "IEEE",
+    date: "June 2023",
+    url: "https://ieeexplore.ieee.org/document/10176784",
     authors: "Co-authored",
     description: [
-      "Co-authored IEEE paper on legal document summarization using LegalBERT & DistilBART.",
-      "Handled model development, dataset curation, and evaluation.",
+      "Co-authored. Summarizes legal documents with DistilBART and Legal Pegasus. Handled model development, dataset curation and evaluation.",
     ],
     tags: ["Deep Learning", "NLP", "Transformers", "Legal AI", "Text Summarization", "IEEE"],
   },
@@ -16,22 +16,21 @@ export const publicationsData = [
 export const educationData = [
   {
     id: 1,
-    year: "2024 – 2026",
+    year: "2024 – Apr 2026",
     degree: "Master of Science in Artificial Intelligence",
     school: "University of Michigan-Dearborn, USA",
     details: [
-      "Graduate coursework focused on Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
-      "Projects include medical image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
-      "Research interest in Healthcare AI, Large Language Models, and Explainability in Medical ML."
+      "Completed graduate coursework in Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
+      "Projects included image analysis, generative AI NLP pipelines, and model deployment using TensorFlow and PyTorch.",
+      "Research focus on Large Language Models and Explainability."
     ]
   },
   {
     id: 2,
     year: "2019 – 2023",
-    degree: "Bachelor of Technology in Information Technology",
+    degree: "Bachelor of Engineering in Information Technology",
     school: "Savitribai Phule Pune University, India",
     details: [
-      "Published research in IEEE Xplore on legal document summarization using transformers (Legal Pegasus, DistilBART).",
       "Developed AI projects involving NLP, computer vision, and tabular classification using Python and PyTorch.",
       "Relevant Coursework: Machine Learning, NLP, Deep Learning, Data Structures, Algorithms, Linear Algebra, Probability & Statistics."
     ]

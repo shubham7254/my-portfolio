@@ -1,120 +1,104 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../../../context/AppContext';
-import { useScrollDirection } from '../../../hooks/useScrollDirection';
+import Icon from '../../common/Icon/Icon';
+import { RESUME_URL } from '../../../data/links';
 import './Navbar.css';
 
 const navItems = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#education", label: "Education" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" }
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' }
 ];
 
 const Navbar = () => {
   const { state, dispatch } = useAppContext();
+  const { isMenuOpen } = state;
+  const toggleRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState('home');
-  const scrollDirection = useScrollDirection();
+  const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      
-      // Calculate scroll progress
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      setScrollProgress(progress);
-
-      // Determine active section
-      const sections = navItems.map(item => item.href.replace('#', ''));
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sections[i]);
-        if (section) {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= 120) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      }
+      setIsScrolled(window.scrollY > 24);
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = navItems.filter(({ id }) => {
+        const section = document.getElementById(id);
+        return section && section.getBoundingClientRect().top <= window.innerHeight * 0.35;
+      });
+      const current = atBottom ? navItems[navItems.length - 1] : passed[passed.length - 1];
+      setActiveSection(current ? current.id : '');
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (e, targetId) => {
-    e.preventDefault();
-    const target = document.querySelector(targetId);
-    if (target) {
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-    }
-    dispatch({ type: 'SET_MENU_OPEN', payload: false });
-  };
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    // The page behind the open menu can't be reached or scrolled
+    const behind = document.querySelectorAll('main, .footer');
+    const toggle = toggleRef.current;
+    behind.forEach((el) => { el.inert = true; });
+    document.documentElement.classList.add('menu-open');
+    const handleKey = (e) => {
+      if (e.key !== 'Escape') return;
+      dispatch({ type: 'SET_MENU_OPEN', payload: false });
+      toggle.focus();
+    };
+    window.addEventListener('keydown', handleKey);
+    const wide = window.matchMedia('(min-width: 861px)');
+    const handleWide = () => dispatch({ type: 'SET_MENU_OPEN', payload: false });
+    wide.addEventListener('change', handleWide);
+    return () => {
+      behind.forEach((el) => { el.inert = false; });
+      document.documentElement.classList.remove('menu-open');
+      window.removeEventListener('keydown', handleKey);
+      wide.removeEventListener('change', handleWide);
+    };
+  }, [isMenuOpen, dispatch]);
 
-  const toggleMobileMenu = () => {
-    dispatch({ type: 'TOGGLE_MENU' });
-  };
+  const closeMenu = () => dispatch({ type: 'SET_MENU_OPEN', payload: false });
 
   return (
-    <nav className={`navbar ${isScrolled ? 'navbar-scrolled' : ''} ${scrollDirection === 'down' && isScrolled ? 'navbar-hidden' : ''}`}>
-      {/* Scroll Progress Bar */}
-      <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} />
-      
-      <div className="nav-container">
-        <div className="logo">
-          <a 
-            href="#home" 
-            onClick={(e) => handleNavClick(e, '#home')}
-            className="logo-link"
-          >
-            SJ
-          </a>
-        </div>
-        
-        <button 
-          className={`mobile-menu-toggle ${state.isMenuOpen ? 'active' : ''}`}
-          onClick={toggleMobileMenu}
-          aria-label="Toggle navigation menu"
-          aria-expanded={state.isMenuOpen}
-        >
-          <span className="hamburger-line"></span>
-          <span className="hamburger-line"></span>
-          <span className="hamburger-line"></span>
-        </button>
+    <header className={`navbar ${isScrolled || isMenuOpen ? 'navbar-solid' : ''}`}>
+      <a href="#home" className="navbar-name" onClick={closeMenu}>Shubham Jagtap</a>
 
-        <ul className={`nav-links ${state.isMenuOpen ? 'nav-links-open' : ''}`}>
-          {navItems.map((item, index) => (
-            <li key={index} className="nav-item">
-              <a 
-                href={item.href} 
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={`nav-link ${activeSection === item.href.replace('#', '') ? 'nav-link-active' : ''}`}
-                aria-label={`Navigate to ${item.label} section`}
+      <button
+        type="button"
+        ref={toggleRef}
+        className="navbar-toggle"
+        onClick={() => dispatch({ type: 'TOGGLE_MENU' })}
+        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={isMenuOpen}
+        aria-controls="site-menu"
+      >
+        <Icon name={isMenuOpen ? 'close' : 'menu'} size={26} />
+      </button>
+
+      <nav id="site-menu" className={`navbar-menu ${isMenuOpen ? 'navbar-menu-open' : ''}`} aria-label="Main">
+        <ul>
+          {navItems.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                onClick={closeMenu}
+                aria-current={activeSection === id ? 'true' : undefined}
               >
-                <span className="nav-text">{item.label}</span>
+                {label}
               </a>
             </li>
           ))}
         </ul>
-
-        {state.isMenuOpen && (
-          <div 
-            className="mobile-menu-overlay"
-            onClick={() => dispatch({ type: 'SET_MENU_OPEN', payload: false })}
-            aria-hidden="true"
-          />
-        )}
-      </div>
-    </nav>
+        <a className="navbar-resume" href={RESUME_URL} download="Shubham_Jagtap_Resume.pdf" onClick={closeMenu}>
+          Resume <Icon name="download" size={16} />
+        </a>
+      </nav>
+    </header>
   );
 };
 

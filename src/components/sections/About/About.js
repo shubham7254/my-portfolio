@@ -1,57 +1,37 @@
 import React from 'react';
-import FadeInSection from '../../common/FadeInSection/FadeInSection';
 import './About.css';
 
-const About = () => {
-  const stats = [
-    { number: "7+", label: "AI/ML Projects" },
-    { number: "3", label: "Years Learning" },
-    { number: "5+", label: "Technologies" }
-  ];
+const About = () => (
+  <section id="about">
+    <div className="statement">
+      <h2>I turn messy real-world data into AI for the vehicles people rely on every day.</h2>
+      <div className="signal-field" role="img" aria-label="Fifteen vehicle signals. Fourteen stay steady and one drifts out of pattern.">
+        <span aria-hidden="true">Drifting signal</span>
+      </div>
+      <p>Prognostics means spotting the signal that starts to drift before the part fails.</p>
+    </div>
 
-  return (
-    <FadeInSection>
-      <section id="about" className="section">
-        <h2 className="section-title">About</h2>
-        <p className="section-subtitle">A bit about my journey in AI</p>
-        
-        <div className="about-content">
-          <div className="about-image-container">
-            <img 
-              src="/images/profile-image.jpg"
-              alt="Shubham Jagtap" 
-              className="about-image"
-            />
-          </div>
-          <div className="about-text">
-            <p>
-              I'm a dedicated AI Engineering student with a passion for solving real-world problems through 
-              intelligent systems. My journey began with curiosity about how machines can learn and has evolved 
-              into expertise in healthcare AI, natural language processing, and computer vision.
-            </p>
-            <p>
-              Currently pursuing my degree while actively building projects that demonstrate practical 
-              applications of AI in healthcare, legal tech, and autonomous systems. I believe in continuous 
-              learning and staying current with the latest developments in AI/ML.
-            </p>
-            <p>
-              <strong>What drives me:</strong> Creating AI solutions that have meaningful impact on people's lives, 
-              particularly in healthcare where technology can truly make a difference.
-            </p>
-          </div>
-        </div>
-        
-        <div className="about-stats">
-          {stats.map((stat, index) => (
-            <div key={index} className="stat-card">
-              <span className="stat-number">{stat.number}</span>
-              <span className="stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-    </FadeInSection>
-  );
-};
+    <div className="about">
+      <img
+        src={`${process.env.PUBLIC_URL}/images/portrait.jpg`}
+        width="640"
+        height="781"
+        loading="lazy"
+        alt="Shubham Jagtap smiling, in a cream jacket and black shirt"
+      />
+      <div className="about-text">
+        <p>
+          I'm a Data Scientist at Ford Motor Company on the Prognostics team, where I build machine learning
+          models and data pipelines on connected-vehicle data to make vehicles more reliable.
+        </p>
+        <p>
+          I earned my Master of Science in Artificial Intelligence from the University of Michigan-Dearborn in
+          April 2026, where I also worked as a Graduate Research Assistant. Before that, I shipped production
+          computer vision systems as a Machine Learning Engineer.
+        </p>
+      </div>
+    </div>
+  </section>
+);
 
 export default About;

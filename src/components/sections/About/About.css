@@ -1,111 +1,88 @@
-.about-content {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-12);
-  align-items: start;
-  margin-bottom: var(--space-12);
-}
-
-.about-image-container {
+.statement {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: clamp(96px, 16vh, 168px);
 }
 
-.about-image {
-  width: 240px;
-  height: 240px;
-  border-radius: var(--radius-xl);
-  object-fit: cover;
-  border: 1px solid var(--border-subtle);
-  transition: all var(--transition-normal);
-  filter: grayscale(20%);
+.statement h2,
+.statement p,
+.about {
+  margin-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
 }
 
-.about-image:hover {
-  filter: grayscale(0%);
-  border-color: var(--border-default);
-}
-
-.about-text {
-  font-size: var(--font-size-base);
-  color: var(--text-muted);
-  line-height: var(--line-height-relaxed);
-}
-
-.about-text h3 {
-  color: var(--text-primary);
-  margin-bottom: var(--space-4);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-}
-
-.about-text p {
-  margin-bottom: var(--space-4);
-}
-
-.about-text p:last-child {
-  margin-bottom: 0;
-}
-
-.about-text strong {
-  color: var(--text-secondary);
-}
-
-.about-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-}
-
-.stat-card {
-  background: var(--bg-card);
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  text-align: center;
-  border: 1px solid var(--border-subtle);
-  transition: all var(--transition-normal);
-}
-
-.stat-card:hover {
-  border-color: var(--border-default);
-}
-
-.stat-number {
-  font-size: var(--font-size-4xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--text-primary);
-  display: block;
+.statement h2 {
+  max-width: 17em;
+  font-size: clamp(1.75rem, 4.5vw, 3.875rem);
+  font-weight: 600;
+  line-height: 1.12;
   letter-spacing: -0.03em;
 }
 
-.stat-label {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  margin-top: var(--space-1);
+/* Vehicle signals are drawn here by OpeningScene, edge to edge */
+.signal-field {
+  flex: 1;
+  min-height: clamp(260px, 42vh, 460px);
+  margin-top: clamp(24px, 5vh, 56px);
+  position: relative;
 }
 
-@media (max-width: 768px) {
-  .about-content {
+/* Sits on the amber line: row 10 of 15 */
+.signal-field span {
+  position: absolute;
+  top: 63.1%;
+  left: 0;
+  padding: 2px 12px 2px max(var(--gutter), calc((100vw - var(--measure)) / 2));
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 600;
+  transform: translateY(-50%);
+}
+
+.opening[data-cloud='failed'] .signal-field {
+  background: url('../../../images/signals-still.jpg') center / 100% 100% no-repeat;
+}
+
+.statement p {
+  max-width: 30em;
+  padding-block: 20px 36px;
+  font-size: clamp(1.1875rem, 1.9vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: 32px clamp(24px, 4vw, 64px);
+  padding-block: clamp(56px, 7.5vw, 112px);
+}
+
+.about img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.about-text {
+  max-width: 44rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.55;
+}
+
+.about-text p + p {
+  margin-top: 1em;
+  color: var(--soft);
+}
+
+@media (max-width: 640px) {
+  .about {
     grid-template-columns: 1fr;
-    text-align: center;
-    gap: var(--space-8);
-  }
-  
-  .about-image {
-    width: 180px;
-    height: 180px;
-  }
-  
-  .about-stats {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
   }
 
-  .stat-card {
-    padding: var(--space-4);
-  }
-
-  .stat-number {
-    font-size: var(--font-size-2xl);
+  .about img {
+    max-width: 220px;
   }
 }

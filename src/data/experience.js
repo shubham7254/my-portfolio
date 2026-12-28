@@ -1,14 +1,26 @@
 const experiences = [
   {
+    id: "ford-data-scientist",
+    lead: true, // set larger
+    title: "Data Scientist",
+    company: "Ford Motor Company",
+    dates: "Sep 2026 – Present",
+    location: "Dearborn, MI · On-site",
+    description: [
+      "Member of the Prognostics team, developing data-driven solutions to improve vehicle health and reliability.",
+      "Building machine learning models on large-scale connected-vehicle and CAN bus data using GCP and BigQuery.",
+      "Designing metrics to evaluate model performance and building data-gathering pipelines for vehicle data.",
+    ],
+    tags: ["Data Science", "Machine Learning", "GCP", "BigQuery", "CAN Bus", "Prognostics", "Python"],
+  },
+  {
     id: "gra-alzheimers",
     title: "Graduate Research Assistant",
     company: "University of Michigan-Dearborn College of Engineering and Computer Science",
-    dates: "Sep 2025 – Present",
+    dates: "Sep 2025 – Sep 2026",
     location: "Dearborn, MI · Hybrid",
     description: [
-      "Contributed to an NIH-funded research project focused on AI-driven disease prognosis and driving-behavior analysis for early Alzheimer's detection.",
-      "Developed and managed end-to-end data pipelines for multimodal sensor and wearable data in machine-learning research.",
-      "Oversaw device installation, calibration, and data acquisition, ensuring accurate data recording for research integrity.",
+      "Automated how video, GPS and wearable sensor data are lined up for an NIH-funded study of driving behavior and early Alzheimer's detection. Each trip now takes 2 to 3 minutes instead of about 30, across 500+ trips.",
     ],
     tags: ["AI", "Machine Learning", "Data Pipelines", "Sensor Data", "Healthcare", "NIH Research"],
   },
@@ -19,14 +31,13 @@ const experiences = [
     dates: "Jul 2025 – Sep 2025",
     location: "Dearborn, MI · On-site",
     description: [
-      "Researched cybersecurity of electric vehicle charging stations, analyzing power-consumption datasets to understand cyberattack manifestations in load patterns.",
-      "Investigated anomalies linked to threats such as cryptojacking, backdoors, and denial-of-service attacks.",
-      "Developed baseline machine learning models to detect malicious behaviors in EV charging infrastructure.",
+      "Trained and compared Random Forest and XGBoost models that spot cyberattacks on electric vehicle chargers, such as cryptojacking and denial of service, from simulated power use.",
     ],
     tags: ["Cybersecurity", "Machine Learning", "EV Infrastructure", "Anomaly Detection", "Data Analysis"],
   },
   {
     id: "campus-store-bn",
+    secondary: true, // listed under "Other roles"
     title: "Campus Store Team Member (Part-Time)",
     company: "Barnes & Noble Education, Inc.",
     dates: "Oct 2024 – Jul 2025",
@@ -39,14 +50,15 @@ const experiences = [
   },
   {
     id: "ml-engineer-entel",
+    lead: true,
     title: "Machine Learning Engineer",
     company: "EN-TEL Network Systems Pvt. Ltd.",
     dates: "May 2023 – Jul 2024",
-    location: "India",
+    location: "Mumbai, India",
     description: [
-      "Shipped customer-facing video analytics for data center surveillance in production deployments, supporting intrusion detection, restricted zone entry, and smoke/fire alerts.",
-      "Owned feature-level model delivery in Python and PyTorch, including data preparation, training runs, evaluation reports, and fixes driven by error analysis for low light, motion blur, and occlusions.",
-      "Met production constraints by optimizing inference with FP16 mixed precision, INT8 quantization, and profiling to hit latency, throughput, and memory targets on edge/on-prem GPU systems.",
+      "Deployed real-time video analytics for 5 enterprise deployments, running at 30 fps with latency under 100 ms, for intrusion, restricted zone and smoke or fire alerts.",
+      "Owned model delivery in PyTorch from data preparation to evaluation, using error analysis to fix failures in low light, motion blur and occlusion.",
+      "Reduced compute cost by about 35% through INT8 quantization on NVIDIA edge GPUs.",
     ],
     tags: [
       "Computer Vision", "PyTorch", "Video Analytics", "Model Optimization", "Edge Deployment", "Python", "Quantization"
@@ -54,9 +66,10 @@ const experiences = [
   },
   {
     id: "android-developer-exposys",
+    secondary: true, // listed under "Other roles"
     title: "Android Developer Intern",
     company: "Exposys Data Labs",
-    dates: "May 2021 – May 2021",
+    dates: "May 2021",
     location: "Bengaluru, India · Remote",
     description: [
       "Built Android apps using Java, XML, and integrated Google Maps & Firebase APIs.",

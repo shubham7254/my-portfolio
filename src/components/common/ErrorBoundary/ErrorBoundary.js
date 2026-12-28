@@ -24,7 +24,7 @@ class ErrorBoundary extends React.Component {
             <p>Please refresh the page or contact me if the problem persists.</p>
             <button 
               onClick={() => window.location.reload()}
-              className="btn btn-primary"
+              className="btn btn-solid"
             >
               Refresh Page
             </button>

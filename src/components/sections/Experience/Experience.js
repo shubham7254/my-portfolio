@@ -1,47 +1,37 @@
-import React from "react";
-import FadeInSection from '../../common/FadeInSection/FadeInSection';
-import experiences from "../../../data/experience";
-import "./Experience.css";
+import React, { useRef } from 'react';
+import experiences from '../../../data/experience';
+import CareerSignal from './CareerSignal';
+import './Experience.css';
+
+const mainRoles = experiences.filter((exp) => !exp.secondary);
+const otherRoles = experiences.filter((exp) => exp.secondary);
+
+const Role = ({ exp }) => (
+  <article className={`role ${exp.lead ? 'role-lead' : ''}`}>
+    <h3>{exp.title}</h3>
+    <p className="role-company">{exp.company}</p>
+    <p className="role-meta">{exp.dates}, {exp.location.replace(' · ', ', ')}</p>
+    <ul>
+      {exp.description.map((point) => <li key={point}>{point}</li>)}
+    </ul>
+  </article>
+);
 
 const Experience = () => {
+  const listRef = useRef(null);
+
   return (
-    <FadeInSection>
-      <section id="experience" className="section" aria-label="Professional Experience">
-        <h2 className="section-title">Experience</h2>
-        <p className="section-subtitle">Professional and research background</p>
-
-        <div className="experience-list">
-          {experiences.map((exp) => (
-            <div key={exp.id} className="experience-item">
-              <div className="experience-year">
-                {exp.dates}
-              </div>
-              <h3 className="experience-title">
-                {exp.title}{" "}
-                <span className="experience-company">
-                  @ {exp.company}
-                </span>
-              </h3>
-              <div className="experience-location">
-                {exp.location}
-              </div>
-
-              <div className="experience-details">
-                {exp.description?.map((desc, idx) => (
-                  <p key={idx}>{desc}</p>
-                ))}
-              </div>
-
-              <div className="experience-tags">
-                {exp.tags?.map((tag, idx) => (
-                  <span key={idx} className="tag">{tag}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </FadeInSection>
+    <section id="experience" className="band">
+      <h2 className="band-title">Experience</h2>
+      <div className="roles" ref={listRef}>
+        <CareerSignal listRef={listRef} />
+        {mainRoles.map((exp) => <Role key={exp.id} exp={exp} />)}
+        <details className="other-roles">
+          <summary>Other roles: campus store and Android internship</summary>
+          {otherRoles.map((exp) => <Role key={exp.id} exp={exp} />)}
+        </details>
+      </div>
+    </section>
   );
 };
 

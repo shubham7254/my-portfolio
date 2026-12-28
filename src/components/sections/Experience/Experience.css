@@ -1,101 +1,115 @@
-.experience-list {
-  max-width: 800px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.experience-item {
-  background: var(--bg-card);
-  border-left: 2px solid var(--border-default);
-  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-  padding: var(--space-6);
-  transition: all var(--transition-normal);
-}
-
-.experience-item:hover {
-  border-left-color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.experience-year {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: var(--space-2);
-}
-
-.experience-title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  margin-bottom: var(--space-1);
-}
-
-.experience-company {
-  color: var(--text-muted);
-  font-weight: var(--font-weight-normal);
-  font-size: var(--font-size-base);
-}
-
-.experience-location {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--space-4);
-}
-
-.experience-details {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
-}
-
-.experience-details p {
-  margin-bottom: var(--space-2);
-  padding-left: var(--space-4);
+.roles {
+  --signal: clamp(36px, 6vw, 72px);
   position: relative;
+  padding-left: calc(var(--signal) + clamp(12px, 2vw, 28px));
 }
 
-.experience-details p::before {
-  content: '';
+.career-signal {
   position: absolute;
-  left: 0;
-  top: 0.6em;
-  width: 4px;
-  height: 4px;
-  background: var(--text-muted);
-  border-radius: 50%;
+  inset: 0 auto 0 0;
+  width: var(--signal);
+  height: 100%;
+  overflow: visible;
 }
 
-.experience-details p:last-child {
-  margin-bottom: 0;
+.career-signal path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
 }
 
-.experience-tags {
-  margin-top: var(--space-4);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.signal-dim {
+  stroke: var(--field);
 }
 
-.experience-tags .tag {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border: 1px solid var(--border-subtle);
-  transition: all var(--transition-normal);
+.signal-lit {
+  /* everything above the reading line is lit */
+  clip-path: polygon(-50px -50px, 200px -50px, 200px var(--lit, 0), -50px var(--lit, 0));
 }
 
-.experience-tags .tag:hover {
-  border-color: var(--border-default);
-  color: var(--text-secondary);
+.signal-lit path {
+  stroke: var(--accent);
 }
 
-@media (max-width: 768px) {
-  .experience-item {
-    padding: var(--space-4);
-  }
+.signal-lit circle {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.role + .role {
+  margin-top: 48px;
+}
+
+.role h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.role-lead h3 {
+  font-size: clamp(1.625rem, 3.2vw, 2.625rem);
+  letter-spacing: -0.025em;
+}
+
+.role-company {
+  margin-top: 8px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.role-lead .role-company {
+  color: var(--accent);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.role-meta {
+  color: var(--soft);
+  font-size: 1rem;
+}
+
+.role ul {
+  max-width: 62ch;
+  margin-top: 14px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.role li::marker {
+  color: var(--field);
+}
+
+.role li + li {
+  margin-top: 10px;
+}
+
+/* one line needs no bullet */
+.role li:only-child {
+  margin-left: -1.1em;
+  list-style: none;
+}
+
+.role-lead li {
+  font-size: 1.125rem;
+}
+
+.other-roles {
+  margin-top: 40px;
+}
+
+.other-roles summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.other-roles summary:hover {
+  color: var(--accent);
+}
+
+.other-roles .role {
+  margin-top: 20px;
 }

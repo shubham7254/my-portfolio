@@ -1,198 +1,137 @@
 .hero {
-  min-height: 100vh;
+  --edge: max(var(--gutter), calc((100vw - var(--measure)) / 2));
+  --text-width: clamp(270px, 41vw, 560px);
   display: flex;
-  align-items: center;
-  padding: 0 clamp(1.5rem, 5vw, 3rem);
+  flex-direction: column;
+  height: clamp(600px, 100svh, 1000px);
+  padding: var(--nav-height) max(var(--gutter), calc((100% - var(--measure)) / 2)) 28px;
+}
+
+/* The truck is drawn here by OpeningScene. The box starts where the text column ends, so the
+   two can never overlap. */
+.truck-spot {
+  position: absolute;
+  inset: var(--nav-height) max(12px, calc((100vw - 1560px) / 2)) 72px calc(var(--edge) + var(--text-width) + 12px);
+}
+
+.hero-text {
   position: relative;
-  max-width: 1100px;
-  margin: 0 auto;
+  margin-block: auto;
+  width: var(--text-width);
 }
 
-.hero-content {
-  width: 100%;
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  opacity: 0;
-}
-
-@keyframes heroFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: var(--space-8);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
-  opacity: 0;
-}
-
-.hero-label-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--color-success);
-  border-radius: 50%;
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
-  50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
-}
-
-.hero-name {
-  font-size: clamp(3.5rem, 12vw, 7rem);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  color: var(--text-primary);
-  margin-bottom: var(--space-6);
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
-  opacity: 0;
+.hero h1 {
+  font-size: clamp(2.75rem, min(7.1vw, 15vh), 6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin-left: -0.04em;
 }
 
 .hero-role {
+  margin-top: 30px;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hero-summary {
+  margin-top: 10px;
+  max-width: 30em;
+  color: var(--soft);
+  font-size: 1.125rem;
+}
+
+.hero-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.hero-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin-bottom: var(--space-6);
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
-  opacity: 0;
-}
-
-.hero-role-text {
-  font-size: clamp(1.25rem, 4vw, 1.75rem);
-  font-weight: var(--font-weight-light);
-  color: var(--text-muted);
-  letter-spacing: -0.01em;
-}
-
-.cursor {
-  color: var(--text-muted);
-  font-weight: var(--font-weight-light);
-  font-size: clamp(1.25rem, 4vw, 1.75rem);
-  margin-left: 2px;
-}
-
-.cursor-blink {
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-.hero-subtitle {
-  font-size: clamp(0.95rem, 2.5vw, 1.125rem);
-  color: var(--text-muted);
-  max-width: 480px;
-  line-height: var(--line-height-relaxed);
-  margin-bottom: var(--space-8);
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
-  opacity: 0;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: var(--space-3);
-  margin-bottom: var(--space-8);
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.6s forwards;
-  opacity: 0;
+  justify-content: space-between;
+  gap: 12px 32px;
 }
 
 .hero-links {
   display: flex;
-  gap: var(--space-4);
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.7s forwards;
-  opacity: 0;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 
-.hero-social-link {
-  color: var(--text-muted);
-  font-size: var(--font-size-lg);
-  transition: all var(--transition-normal);
-  display: flex;
+.hero-links a {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  gap: 8px;
+  min-height: 44px;
+  color: var(--soft);
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.hero-social-link:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+.hero-links a:hover {
+  color: var(--text);
 }
 
-/* Scroll indicator */
-.hero-scroll-indicator {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
-  animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) 1s forwards;
-  opacity: 0;
+.hero-resume {
+  display: none; /* it is in the menu bar on wider screens */
 }
 
-.hero-scroll-text {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+/* A still picture stands in when the canvas can't run */
+.opening[data-cloud='failed'] .truck-spot {
+  background: url('../../../images/truck-still.jpg') center / contain no-repeat;
 }
 
-.hero-scroll-line {
-  width: 1px;
-  height: 40px;
-  background: var(--border-default);
-  position: relative;
-  overflow: hidden;
+.opening:not([data-cloud='live']) .hero-foot p {
+  visibility: hidden;
 }
 
-.hero-scroll-dot {
-  width: 1px;
-  height: 12px;
-  background: var(--text-muted);
-  animation: scrollDown 1.5s ease-in-out infinite;
+.hero-foot p {
+  /* leaves room for the floating chat button */
+  margin-right: max(0px, 260px - max(5vw, (100vw - 1240px) / 2));
+  color: var(--soft);
+  font-size: 1rem;
 }
 
-@keyframes scrollDown {
-  0% { transform: translateY(-12px); }
-  100% { transform: translateY(40px); }
-}
-
-@media (max-width: 768px) {
-  .hero {
-    padding-top: 6rem;
-  }
-
-  .hero-buttons {
-    flex-direction: column;
-    max-width: 280px;
-  }
-  
-  .hero-buttons .btn {
-    width: 100%;
-  }
-
-  .hero-scroll-indicator {
+@media (max-width: 860px) {
+  .hero-foot p {
     display: none;
+  }
+
+  .hero-resume {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    height: auto;
+    padding-bottom: 40px;
+  }
+
+  .truck-spot {
+    position: static;
+    height: min(68vw, 480px);
+    margin-inline: calc(var(--gutter) * -0.6);
+  }
+
+  .hero-text {
+    width: auto;
+    max-width: 560px;
+    margin-top: 8px;
+  }
+
+  .hero h1 {
+    font-size: min(13.6vw, 6rem);
+  }
+
+  .hero-foot {
+    margin-top: 18px;
   }
 }

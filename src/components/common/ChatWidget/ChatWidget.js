@@ -1,44 +1,74 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useAppContext } from '../../../context/AppContext';
 import ragApiService from '../../../services/ragApi';
+import Icon from '../Icon/Icon';
 import './ChatWidget.css';
 
+const sampleQuestions = [
+  'What does Shubham work on at Ford?',
+  "Which project best shows Shubham's computer vision work?",
+  'What did Shubham build in production before Ford?'
+];
+
 const ChatWidget = () => {
+  const { isMenuOpen } = useAppContext().state;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
       type: 'bot',
-      content: "Hi! I'm an AI assistant that knows all about Shubham's professional background. Ask me anything about his projects, skills, or experience!",
+      content: "Ask about Shubham's work, projects or skills. I'm an AI assistant and can get details wrong, so check anything important with Shubham.",
       timestamp: new Date()
     }
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [sampleQuestions, setSampleQuestions] = useState([]);
+  const [isAway, setIsAway] = useState(false);
+  const buttonRef = useRef(null);
+  const wasOpen = useRef(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
+  // Out of the way while reading down the page and next to the contact form
   useEffect(() => {
-    loadSampleQuestions();
+    let last = window.scrollY;
+    const update = () => {
+      const { scrollY, innerHeight } = window;
+      const contact = document.getElementById('contact');
+      const atContact = contact && contact.getBoundingClientRect().top < innerHeight * 0.75;
+      if (atContact) setIsAway(true);
+      else if (scrollY < innerHeight * 0.3 || scrollY < last - 4) setIsAway(false);
+      else if (scrollY > last + 4) setIsAway(true);
+      last = scrollY;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, []);
+
+  const close = () => setIsOpen(false);
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen && inputRef.current) {
+    if (isOpen) {
+      wasOpen.current = true;
       inputRef.current.focus();
+    } else if (wasOpen.current) {
+      // The button is hidden while the chat is open, so wait until it is back
+      wasOpen.current = false;
+      buttonRef.current.focus();
     }
   }, [isOpen]);
 
-  const loadSampleQuestions = async () => {
-    try {
-      const questions = await ragApiService.getSampleQuestions();
-      setSampleQuestions(questions.sample_questionsslice(0, 3)); // Show only first 3
-    } catch (error) {
-      console.error('Failed to load sample questions:', error);
-    }
-  };
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isOpen]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -88,49 +118,40 @@ const ChatWidget = () => {
     }
   };
 
-  const toggleChat = () => {
-    setIsOpen(!isOpen);
-  };
-
   return (
-    <div className="chat-widget">
+    <div className={`chat-widget ${isOpen ? 'chat-widget-open' : ''} ${isAway && !isOpen ? 'chat-widget-away' : ''}`} inert={isMenuOpen ? '' : undefined}>
       {/* Floating Chat Button */}
       <button 
-        className={`chat-button ${isOpen ? 'chat-button-open' : ''}`}
-        onClick={toggleChat}
-        aria-label="Chat with AI about Shubham"
+        ref={buttonRef}
+        className="chat-button"
+        onClick={() => setIsOpen(true)}
+        aria-label="Ask about Shubham"
+        aria-expanded={isOpen}
       >
-        {isOpen ? (
-          <i className="fas fa-times"></i>
-        ) : (
-          <>
-            <i className="fas fa-comments"></i>
-            <span className="chat-button-text">Ask about Shubham</span>
-          </>
-        )}
+        <Icon name="chat" />
+        <span className="chat-button-text">Ask about Shubham</span>
       </button>
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="chat-window">
+        <div className="chat-window" role="dialog" aria-label="Ask about Shubham">
           <div className="chat-header">
             <div className="chat-header-content">
-              <i className="fas fa-robot"></i>
               <div>
-                <h4>Ask about Shubham</h4>
+                <h2>Ask about Shubham</h2>
                 <span>AI-powered assistant</span>
               </div>
             </div>
             <button 
               className="chat-close-btn"
-              onClick={toggleChat}
+              onClick={close}
               aria-label="Close chat"
             >
-              <i className="fas fa-times"></i>
+              <Icon name="close" />
             </button>
           </div>
 
-          <div className="chat-messages">
+          <div className="chat-messages" aria-live="polite">
             {messages.map((message, index) => (
               <div 
                 key={index} 
@@ -168,12 +189,12 @@ const ChatWidget = () => {
           </div>
 
           {/* Sample Questions */}
-          {messages.length === 1 && sampleQuestions.length > 0 && (
+          {messages.length === 1 && (
             <div className="sample-questions">
               <p>Try asking:</p>
-              {sampleQuestions.map((question, index) => (
+              {sampleQuestions.map((question) => (
                 <button
-                  key={index}
+                  key={question}
                   className="sample-question-btn"
                   onClick={() => handleSendMessage(question)}
                 >
@@ -189,7 +210,8 @@ const ChatWidget = () => {
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask about Shubham's experience, projects, or skills..."
+              aria-label="Your question"
+              placeholder="Ask a question"
               rows="1"
               disabled={isLoading}
             />
@@ -199,7 +221,7 @@ const ChatWidget = () => {
               className="send-button"
               aria-label="Send message"
             >
-              <i className="fas fa-paper-plane"></i>
+              <Icon name="send" />
             </button>
           </div>
         </div>
