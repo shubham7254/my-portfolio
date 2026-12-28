@@ -16,7 +16,7 @@ export const publicationsData = [
 export const educationData = [
   {
     id: 1,
-    year: "2024 – May 2026",
+    year: "2024 – Apr 2026",
     degree: "Master of Science in Artificial Intelligence",
     school: "University of Michigan-Dearborn, USA",
     details: [
@@ -28,7 +28,7 @@ export const educationData = [
   {
     id: 2,
     year: "2019 – 2023",
-    degree: "Bachelor of Technology in Information Technology",
+    degree: "Bachelor of Engineering in Information Technology",
     school: "Savitribai Phule Pune University, India",
     details: [
       "Developed AI projects involving NLP, computer vision, and tabular classification using Python and PyTorch.",

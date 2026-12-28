@@ -62,7 +62,7 @@ const Projects = () => {
           <article key={project.id} className={`project ${project.id === activeId ? 'project-active' : ''}`} {...show(project.id)}>
             <h3>{project.title}</h3>
             <p>{project.description}</p>
-            <p className="project-result">{project.result}</p>
+            {project.result && <p className="project-result">{project.result}</p>}
             <p className="project-tech">{project.technologies.join(', ')}</p>
             <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`}>
               View on GitHub <Icon name="external" />

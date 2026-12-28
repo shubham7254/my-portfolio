@@ -5,8 +5,8 @@ export const projectsData = [
     featured: true,
     title: "Autonomous Driving Vision",
     picture: "A street in which every vehicle has been picked out",
-    description: "Vehicles are hard to detect at night, in rain and in fog. Fine-tuned Xception U-Net, DeepLabV3+ and MobileNetV2 segmentation models on BDD100K, with focal loss and class rebalancing for the classes that rarely appear.",
-    result: "12% higher mIoU than the baseline",
+    description: "Vehicles are hard to pick out at night and in bad weather. With a team of three, compared Xception U-Net, DeepLabV3+ and MobileNetV2 U-Net on BDD100K street images, fine-tuned on night scenes.",
+    result: "0.90 Dice score, against 0.74 for DeepLabV3+",
     technologies: ["PyTorch", "Segmentation", "BDD100K"],
     githubUrl: "https://github.com/shubham7254/Weather-and-Night-Time-Image-Segmentation-for-Autonomous-Driving"
   },
@@ -15,8 +15,8 @@ export const projectsData = [
     featured: true,
     title: "Legal Data Assistive Tool",
     picture: "A long document with its key lines highlighted, and a short summary in front",
-    description: "Legal professionals need the gist of a case without reading every page. Summarizes long legal documents with DistilBART and Legal Pegasus, after chunking, keyword ranking and POS tagging. Published with IEEE.",
-    result: "40% faster preprocessing",
+    description: "Legal professionals need the gist of a case without reading every page. Summarizes long legal documents with DistilBART and Legal Pegasus, after chunking, keyword ranking and POS tagging.",
+    result: "Published with IEEE in 2023",
     technologies: ["Transformers", "Hugging Face", "Flask"],
     githubUrl: "https://github.com/shubham7254/Legal-Data-Assistive-Tool-Using-Deep-Learning"
   },
@@ -26,7 +26,7 @@ export const projectsData = [
     title: "Speech to Image Generation",
     picture: "A sound wave next to the framed landscape it describes",
     description: "Describe a picture out loud and get it back with the same subject every time. Whisper turns speech into the prompt, and Stable Diffusion v2, personalized with DreamBooth, draws it.",
-    result: "30% less GPU use with mixed precision training",
+    result: "Learns a subject from only 15 photos",
     technologies: ["PyTorch", "Whisper", "Stable Diffusion"],
     githubUrl: "https://github.com/shubham7254/Speech-to-Image-Generation-Using-Diffusion-Model"
   },
@@ -36,7 +36,6 @@ export const projectsData = [
     title: "Fake News Detection with SHAP",
     picture: "A chart of how strongly each word pushes the verdict one way or the other",
     description: "A verdict on a news story is only useful if you can see the reason. Fine-tuned DeBERTa-v3 to flag misinformation, with SHAP showing how much each word counted.",
-    result: "0.92 AUC",
     technologies: ["DeBERTa-v3", "SHAP", "Hugging Face"],
     githubUrl: "https://github.com/shubham7254/Fake-News-Detection-with-DeBERTa"
   },

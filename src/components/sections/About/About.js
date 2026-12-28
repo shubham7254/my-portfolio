@@ -26,7 +26,7 @@ const About = () => (
         </p>
         <p>
           I earned my Master of Science in Artificial Intelligence from the University of Michigan-Dearborn in
-          May 2026, where I also worked as a Graduate Research Assistant. Before that, I shipped production
+          April 2026, where I also worked as a Graduate Research Assistant. Before that, I shipped production
           computer vision systems as a Machine Learning Engineer.
         </p>
       </div>
