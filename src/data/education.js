@@ -21,8 +21,8 @@ export const educationData = [
     school: "University of Michigan-Dearborn, USA",
     details: [
       "Completed graduate coursework in Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
-      "Projects included medical image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
-      "Research focus on Healthcare AI, Large Language Models, and Explainability in Medical ML."
+      "Projects included image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
+      "Research focus on Large Language Models and Explainability."
     ]
   },
   {

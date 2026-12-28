@@ -1,4 +1,6 @@
 .hero {
+  --edge: max(var(--gutter), calc((100vw - var(--measure)) / 2));
+  --text-width: clamp(440px, 37vw, 500px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9,23 +11,18 @@
 
 .hero-visual {
   position: absolute;
-  inset: calc(var(--nav-height) * 0.6) 0 64px auto;
-  width: 66%;
+  /* starts where the text column ends, so the two can never overlap */
+  inset: var(--nav-height) 0 72px calc(var(--edge) + var(--text-width) + 24px);
 }
 
 .hero-text {
   position: relative;
   margin-block: auto;
-  width: fit-content;
-  pointer-events: none;
-}
-
-.hero-text a {
-  pointer-events: auto;
+  width: var(--text-width);
 }
 
 .hero h1 {
-  font-size: clamp(3.5rem, min(9vw, 17vh), 8.25rem);
+  font-size: clamp(3.5rem, min(8.6vw, 17vh), 7.75rem);
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -40,7 +37,6 @@
 }
 
 .hero-summary {
-  max-width: 25em;
   margin-top: 10px;
   color: var(--soft);
   font-size: 1.125rem;
@@ -82,44 +78,14 @@
   color: var(--text);
 }
 
-.hero-switch {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+.hero-foot p {
   /* leaves room for the floating chat button */
   margin-right: max(0px, 260px - max(5vw, (100vw - 1240px) / 2));
-}
-
-.hero-switch p {
   color: var(--soft);
   font-size: 1rem;
 }
 
-.hero-switch div {
-  display: flex;
-  flex: none;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--raised);
-}
-
-.hero-switch button {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--soft);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.hero-switch button[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
-}
-
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .hero {
     height: auto;
     padding-bottom: 40px;
@@ -127,15 +93,14 @@
 
   .hero-visual {
     position: static;
-    order: 0;
-    width: auto;
-    height: min(76vw, 460px);
+    height: min(66vw, 480px);
     margin-inline: calc(var(--gutter) * -0.6);
   }
 
   .hero-text {
-    order: 2;
-    margin-top: 28px;
+    width: auto;
+    max-width: 560px;
+    margin-top: 12px;
   }
 
   .hero h1 {
@@ -143,22 +108,10 @@
   }
 
   .hero-foot {
-    display: contents;
-  }
-
-  .hero-switch {
-    order: 1;
-    justify-content: space-between;
-    gap: 14px;
-    margin: 0;
-  }
-
-  .hero-switch p {
-    line-height: 1.35;
-  }
-
-  .hero-links {
-    order: 3;
     margin-top: 18px;
+  }
+
+  .hero-foot p {
+    display: none;
   }
 }

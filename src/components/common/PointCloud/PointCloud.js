@@ -1,38 +1,35 @@
 import React, { useEffect, useRef } from 'react';
 import './PointCloud.css';
 
-// public/points.bin: 20 bytes per point (x forward, y up), brain then vehicle.
-// Each is a position (3 x int16, full range = 1.2 units) and a normal (3 x int8, 1 byte padding).
-// The first HIGHLIGHTED points are the area the model is watching in each shape.
-const STRIDE = 20;
-const HIGHLIGHTED = 520;
+// public/truck.bin: 10 bytes per point (x forward, y up).
+// Position (3 x int16, full range = 1.2 units), normal (3 x int8), brightness (int8).
+// The first HIGHLIGHTED points are the front wheel hubs.
+const STRIDE = 10;
+const HIGHLIGHTED = 480;
 
 const VERTEX = `
-attribute vec3 brainPos, brainNormal, carPos, carNormal;
+attribute vec3 position;
+attribute vec4 surface;
 attribute float index;
-uniform float morph, yaw, pitch, aspect, scale, dpr, time;
+uniform float morph, yaw, pitch, aspect, scale, dpr;
 varying float alpha;
 varying float hot;
-mat3 view() {
-  float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
-  return mat3(1., 0., 0., 0., cp, sp, 0., -sp, cp) * mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy);
-}
+float hash(float n) { return fract(sin(n) * 43758.5453); }
 void main() {
-  float seed = fract(sin(index * 12.9898) * 43758.5453);
-  float t = smoothstep(0., 1., clamp(morph * 1.5 - seed * .5, 0., 1.));
-  vec3 p = 1.2 * mix(brainPos * .86, carPos * .93, t);
-  float burst = sin(t * 3.14159);
-  p += burst * .32 * (vec3(seed, fract(seed * 7.), fract(seed * 13.)) - .5);
-  vec3 n = mix(brainNormal, carNormal, t);
-  mat3 v = view();
-  p = v * p;
-  float facing = (v * n).z;
+  float seed = hash(index * 12.9898);
+  float t = smoothstep(0., 1., clamp(morph * 1.6 - seed * .6, 0., 1.));
+  // points start as loose noise and settle into the truck
+  vec3 noise = vec3(hash(index * 3.17), hash(index * 5.71), hash(index * 9.13)) * 2. - 1.;
+  vec3 p = mix(noise * vec3(1., .55, .8), position * 1.2, t);
+  float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
+  mat3 view = mat3(1., 0., 0., 0., cp, sp, 0., -sp, cp) * mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy);
+  p = view * p;
+  float facing = smoothstep(-.1, .75, (view * surface.xyz).z);
   float depth = 3.4 - p.z;
   gl_Position = vec4(p.x * scale * 3.4 / depth / aspect, p.y * scale * 3.4 / depth, 0., 1.);
   hot = step(index, ${HIGHLIGHTED}.5);
-  float pulse = .75 + .25 * sin(time * 2.2 + seed * 2.);
-  alpha = mix(.10 + .85 * smoothstep(-.1, .9, facing) + burst * .25, pulse, hot);
-  gl_PointSize = dpr * scale * (hot > .5 ? 2.9 : 2.3) * 3.4 / depth;
+  alpha = mix(.3, mix(.07, 1., facing) * surface.w, t);
+  gl_PointSize = dpr * scale * (hot > .5 ? 2.6 : 2.2) * 3.4 / depth;
 }`;
 
 const FRAGMENT = `
@@ -58,16 +55,9 @@ const createProgram = (gl) => {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 };
 
-/** Rotatable point cloud that morphs between a brain and a vehicle. */
-const PointCloud = ({ shape, label }) => {
+/** Ford F-150 drawn as a point cloud: assembles on load, then sways and can be dragged round. */
+const PointCloud = ({ label }) => {
   const canvasRef = useRef(null);
-  const targetRef = useRef(0);
-  const wakeRef = useRef(() => {});
-
-  useEffect(() => {
-    targetRef.current = shape === 'vehicle' ? 1 : 0;
-    wakeRef.current();
-  }, [shape]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -79,13 +69,13 @@ const PointCloud = ({ shape, label }) => {
     const abort = new AbortController();
     const uniform = (name) => gl.getUniformLocation(program, name);
     const u = Object.fromEntries(
-      ['morph', 'yaw', 'pitch', 'aspect', 'scale', 'dpr', 'time', 'ink', 'accent'].map((n) => [n, uniform(n)])
+      ['morph', 'yaw', 'pitch', 'aspect', 'scale', 'dpr', 'ink', 'accent'].map((n) => [n, uniform(n)])
     );
     let count = 0;
     let frame = 0;
     let last = 0;
     let onScreen = true;
-    let morph = targetRef.current;
+    let morph = still ? 1 : 0;
     let turn = 0;
     let dragYaw = 0;
     let pitch = 0.2;
@@ -95,9 +85,7 @@ const PointCloud = ({ shape, label }) => {
       frame = 0;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      const target = targetRef.current;
-      const step = still ? 1 : dt / 1.7;
-      morph = target > morph ? Math.min(target, morph + step) : Math.max(target, morph - step);
+      morph = Math.min(1, morph + dt / 2);
       if (!grab) turn += dt * 0.32;
 
       const { clientWidth: w, clientHeight: h } = canvas;
@@ -110,12 +98,11 @@ const PointCloud = ({ shape, label }) => {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(u.morph, morph);
       // sway around a three-quarter view instead of spinning, so the shape stays readable
-      gl.uniform1f(u.yaw, -0.62 + (still ? 0 : Math.sin(turn) * 0.42) + dragYaw);
+      gl.uniform1f(u.yaw, -0.85 + (still ? 0 : Math.sin(turn) * 0.3) + dragYaw);
       gl.uniform1f(u.pitch, pitch);
       gl.uniform1f(u.aspect, w / h);
       gl.uniform1f(u.scale, Math.min(0.86 * (w / h), 1.02));
       gl.uniform1f(u.dpr, dpr * Math.max(0.95, Math.min(h, w) / 620));
-      gl.uniform1f(u.time, still ? 0.7 : now / 1000);
       gl.drawArrays(gl.POINTS, 0, count);
       if (onScreen && !still) wake();
     };
@@ -123,9 +110,8 @@ const PointCloud = ({ shape, label }) => {
     const wake = () => {
       if (!frame && count) frame = requestAnimationFrame(draw);
     };
-    wakeRef.current = wake;
 
-    fetch(`${process.env.PUBLIC_URL}/points.bin`, { signal: abort.signal })
+    fetch(`${process.env.PUBLIC_URL}/truck.bin`, { signal: abort.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.arrayBuffer();
@@ -136,14 +122,12 @@ const PointCloud = ({ shape, label }) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(gl.ARRAY_BUFFER, buffer, gl.STATIC_DRAW);
         [
-          ['brainPos', gl.SHORT, 0],
-          ['brainNormal', gl.BYTE, 6],
-          ['carPos', gl.SHORT, 10],
-          ['carNormal', gl.BYTE, 16]
-        ].forEach(([name, type, offset]) => {
+          ['position', 3, gl.SHORT, 0],
+          ['surface', 4, gl.BYTE, 6]
+        ].forEach(([name, size, type, offset]) => {
           const location = gl.getAttribLocation(program, name);
           gl.enableVertexAttribArray(location);
-          gl.vertexAttribPointer(location, 3, type, true, STRIDE, offset);
+          gl.vertexAttribPointer(location, size, type, true, STRIDE, offset);
         });
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: count }, (_, i) => i), gl.STATIC_DRAW);
@@ -191,7 +175,6 @@ const PointCloud = ({ shape, label }) => {
       cancelAnimationFrame(frame);
       visibility.disconnect();
       resize.disconnect();
-      wakeRef.current = () => {};
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
