@@ -1,6 +1,6 @@
 .hero {
   --edge: max(var(--gutter), calc((100vw - var(--measure)) / 2));
-  --text-width: clamp(440px, 37vw, 500px);
+  --text-width: clamp(260px, 40vw, 500px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
 .hero-visual {
   position: absolute;
   /* starts where the text column ends, so the two can never overlap */
-  inset: var(--nav-height) 0 72px calc(var(--edge) + var(--text-width) + 24px);
+  inset: var(--nav-height) 0 72px calc(var(--edge) + var(--text-width) + 12px);
 }
 
 .hero-text {
@@ -22,7 +22,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(3.5rem, min(8.6vw, 17vh), 7.75rem);
+  font-size: clamp(3.5rem, min(9.2vw, 17vh), 7.75rem);
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -85,7 +85,13 @@
   font-size: 1rem;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 860px) {
+  .hero-foot p {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
   .hero {
     height: auto;
     padding-bottom: 40px;
@@ -109,9 +115,5 @@
 
   .hero-foot {
     margin-top: 18px;
-  }
-
-  .hero-foot p {
-    display: none;
   }
 }
