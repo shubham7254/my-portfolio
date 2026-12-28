@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RearView from '../../common/PointCloud/RearView';
 import Icon from '../../common/Icon/Icon';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../../data/links';
 import './Contact.css';
@@ -61,7 +62,7 @@ const Contact = () => {
 
   return (
     <section id="contact" className="band contact">
-      <div>
+      <div className="contact-intro">
         <h2 className="band-title">Let's connect</h2>
         <p className="contact-lead">
           I'm a Data Scientist at Ford, and I'm always happy to talk about AI/ML, research, and collaboration
@@ -81,6 +82,7 @@ const Contact = () => {
           </li>
         </ul>
         <p>Dearborn, Michigan, USA</p>
+        <RearView />
       </div>
 
       <form

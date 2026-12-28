@@ -1,14 +1,11 @@
 import React from 'react';
 import Icon from '../../common/Icon/Icon';
-import PointCloud from '../../common/PointCloud/PointCloud';
 import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../../data/links';
 import './Hero.css';
 
 const Hero = () => (
   <section id="home" className="hero">
-    <div className="hero-visual">
-      <PointCloud label="Ford F-150 pickup drawn in points, with a front wheel highlighted" />
-    </div>
+    <div className="truck-spot" role="img" aria-label="Ford F-150 pickup drawn in points of light, head lamps on" />
 
     <div className="hero-text">
       <h1>Shubham<br />Jagtap</h1>

@@ -38,6 +38,7 @@
   padding: clamp(22px, 3vw, 40px);
   border-radius: var(--radius);
   background: var(--raised);
+  align-self: start;
 }
 
 .form-field {
@@ -57,7 +58,7 @@
   min-height: 50px;
   padding: 12px 14px;
   border: 1px solid var(--field);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg);
   resize: vertical;
 }
@@ -86,7 +87,21 @@
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
+
+.contact-intro {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact .rear-view {
+  flex: 1;
+  height: auto;
+  width: calc(100% + var(--gutter));
+  min-height: clamp(220px, 26vw, 340px);
+  margin: 8px 0 0 calc(var(--gutter) * -1);
+}
+
+@media (max-width: 640px) {
   .contact {
     grid-template-columns: 1fr;
   }

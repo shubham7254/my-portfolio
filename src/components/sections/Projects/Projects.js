@@ -1,47 +1,68 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { projectsData } from '../../../data/projects';
-import ProjectArt from '../../common/ProjectArt/ProjectArt';
+import ProjectStage from '../../common/PointCloud/ProjectStage';
 import Icon from '../../common/Icon/Icon';
 import './Projects.css';
 
 const LEAD_ID = 4; // Autonomous Driving Vision, closest to the current role
-const filters = ['All', 'Vision', 'Language', 'Generative'];
-const ordered = [...projectsData].sort((a, b) => (b.id === LEAD_ID) - (a.id === LEAD_ID));
+const projects = [...projectsData].sort((a, b) => (b.id === LEAD_ID) - (a.id === LEAD_ID));
 
 const Projects = () => {
-  const [filter, setFilter] = useState('All');
-  const visible = ordered.filter((p) => filter === 'All' || p.area === filter);
+  const [activeId, setActiveId] = useState(projects[0].id);
+  const listRef = useRef(null);
+  const stageRef = useRef(null);
+  const active = projects.find((p) => p.id === activeId);
+
+  // The project nearest the reading line is the one on stage
+  useEffect(() => {
+    let current = projects[0].id;
+    const update = () => {
+      const stage = stageRef.current.getBoundingClientRect();
+      const stacked = stage.width > window.innerWidth * 0.6;
+      const line = stacked ? (stage.bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
+      const distance = (el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return Math.abs((top + bottom) / 2 - line);
+      };
+      const nearest = [...listRef.current.children].reduce((a, b) => (distance(b) < distance(a) ? b : a));
+      const id = Number(nearest.dataset.id);
+      if (id !== current) {
+        current = id;
+        setActiveId(id);
+      }
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   return (
-    <section id="projects" className="band projects">
-      <div className="projects-head">
-        <h2 className="band-title">Projects</h2>
-        <div className="project-filters" role="group" aria-label="Filter projects">
-          {filters.map((name) => (
-            <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>
-              {name}
-            </button>
-          ))}
-        </div>
+    <section id="projects" className="projects">
+      <h2 className="band-title">Projects</h2>
+
+      <div className="project-stage" ref={stageRef}>
+        <ProjectStage projectId={activeId} label={active.picture} />
       </div>
 
-      <div className="projects-grid">
-        {visible.map((project) => (
-          <article key={project.id} className={`project ${project.id === LEAD_ID ? 'project-lead' : ''}`}>
-            <ProjectArt id={project.id} />
-            <div className="project-text">
-              <h3>
-                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">{project.title}</a>
-                <Icon name="external" />
-              </h3>
-              <p>{project.description}</p>
-              <p className="project-tech">{project.technologies.join(', ')}</p>
-              {project.liveUrl && project.liveUrl !== '#' && (
-                <a className="project-live" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                  Live demo
-                </a>
-              )}
-            </div>
+      <div className="project-list" ref={listRef}>
+        {projects.map((project) => (
+          <article
+            key={project.id}
+            data-id={project.id}
+            className={`project ${project.id === activeId ? 'project-active' : ''}`}
+            onFocus={() => setActiveId(project.id)}
+          >
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            {project.result && <p className="project-result">{project.result}</p>}
+            <p className="project-tech">{project.technologies.join(', ')}</p>
+            <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`}>
+              View on GitHub <Icon name="external" />
+            </a>
           </article>
         ))}
       </div>

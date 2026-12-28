@@ -2,6 +2,7 @@ import React from 'react';
 import { AppProvider } from './context/AppContext';
 import ErrorBoundary from './components/common/ErrorBoundary/ErrorBoundary';
 import Navbar from './components/layout/Navbar/Navbar';
+import OpeningScene from './components/common/PointCloud/OpeningScene';
 import Hero from './components/sections/Hero/Hero';
 import About from './components/sections/About/About';
 import Experience from './components/sections/Experience/Experience';
@@ -19,8 +20,10 @@ function App() {
         <a className="skip-link" href="#main-content">Skip to content</a>
         <Navbar />
         <main id="main-content">
-          <Hero />
-          <About />
+          <OpeningScene>
+            <Hero />
+            <About />
+          </OpeningScene>
           <Experience />
           <Projects />
           <Skills />

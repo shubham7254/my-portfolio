@@ -1,19 +1,20 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0b0c0e;
-  --raised: #141619;
-  --raised-hover: #1b1e22;
-  --text: #f3f4f6;
-  --soft: #a5abb5;
-  --rule: #292d33;
-  --field: #6d7480;
-  --accent: #ff6b4a;
+  --bg: #070b14;
+  --raised: #0f1626;
+  --raised-hover: #182238;
+  --text: #eff3fb;
+  --soft: #a3b0c8;
+  --rule: #1e293f;
+  --field: #5f7296;
+  --accent: #ffc56b;
   --error: #ff9b8a;
 
   --font: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --display: 'Archivo Expanded', var(--font);
   --gutter: max(20px, 5vw);
   --measure: 1240px;
   --nav-height: 68px;
-  --radius: 12px;
+  --radius: 6px;
 }

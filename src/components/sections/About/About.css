@@ -1,3 +1,44 @@
+.statement {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: clamp(96px, 16vh, 168px);
+}
+
+.statement h2,
+.statement p,
+.about {
+  margin-inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
+}
+
+.statement h2 {
+  max-width: 17em;
+  font-size: clamp(1.75rem, 4.5vw, 3.875rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* Vehicle signals are drawn here by OpeningScene, edge to edge */
+.signal-field {
+  flex: 1;
+  min-height: clamp(260px, 42vh, 460px);
+  margin-top: clamp(32px, 6vh, 64px);
+}
+
+.statement p {
+  padding-block: 20px 28px;
+  color: var(--soft);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  align-items: end;
+  gap: 32px clamp(24px, 4vw, 64px);
+  padding-block: clamp(56px, 7.5vw, 112px);
+}
+
 .about img {
   width: 100%;
   max-width: 300px;
@@ -5,23 +46,23 @@
   border-radius: var(--radius);
 }
 
-.about h2 {
-  font-size: clamp(1.625rem, 3.2vw, 2.625rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+.about-text {
+  max-width: 44rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.55;
 }
 
-.about-text {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px clamp(24px, 4vw, 56px);
-  margin-top: clamp(24px, 3vw, 40px);
+.about-text p + p {
+  margin-top: 1em;
   color: var(--soft);
 }
 
-@media (max-width: 1000px) {
-  .about-text {
+@media (max-width: 640px) {
+  .about {
     grid-template-columns: 1fr;
+  }
+
+  .about img {
+    max-width: 220px;
   }
 }
