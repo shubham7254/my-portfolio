@@ -19,6 +19,10 @@ class RagApiService {
       }
 
       const data = await response.json();
+      // The server answers 200 even when it fails, with the raw error as the answer
+      if (data.status === 'error') {
+        throw new Error(data.answer);
+      }
       return data;
     } catch (error) {
       console.error('Chat API error:', error);
