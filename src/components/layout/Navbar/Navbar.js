@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../../../context/AppContext';
 import Icon from '../../common/Icon/Icon';
 import { RESUME_URL } from '../../../data/links';
@@ -16,6 +16,7 @@ const navItems = [
 const Navbar = () => {
   const { state, dispatch } = useAppContext();
   const { isMenuOpen } = state;
+  const toggleRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
@@ -39,11 +40,26 @@ const Navbar = () => {
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
+    // The page behind the open menu can't be reached or scrolled
+    const behind = document.querySelectorAll('main, .footer');
+    const toggle = toggleRef.current;
+    behind.forEach((el) => { el.inert = true; });
+    document.documentElement.classList.add('menu-open');
     const handleKey = (e) => {
-      if (e.key === 'Escape') dispatch({ type: 'SET_MENU_OPEN', payload: false });
+      if (e.key !== 'Escape') return;
+      dispatch({ type: 'SET_MENU_OPEN', payload: false });
+      toggle.focus();
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    const wide = window.matchMedia('(min-width: 861px)');
+    const handleWide = () => dispatch({ type: 'SET_MENU_OPEN', payload: false });
+    wide.addEventListener('change', handleWide);
+    return () => {
+      behind.forEach((el) => { el.inert = false; });
+      document.documentElement.classList.remove('menu-open');
+      window.removeEventListener('keydown', handleKey);
+      wide.removeEventListener('change', handleWide);
+    };
   }, [isMenuOpen, dispatch]);
 
   const closeMenu = () => dispatch({ type: 'SET_MENU_OPEN', payload: false });
@@ -54,6 +70,7 @@ const Navbar = () => {
 
       <button
         type="button"
+        ref={toggleRef}
         className="navbar-toggle"
         onClick={() => dispatch({ type: 'TOGGLE_MENU' })}
         aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}

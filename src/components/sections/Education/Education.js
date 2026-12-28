@@ -1,5 +1,6 @@
 import React from 'react';
 import { educationData, publicationsData } from '../../../data/education';
+import Icon from '../../common/Icon/Icon';
 import './Education.css';
 
 const Education = () => (
@@ -21,8 +22,10 @@ const Education = () => (
 
       {publicationsData.map((pub) => (
         <article key={pub.id} className="publication">
-          <h3>{pub.title}</h3>
-          <p>{pub.venue}. {pub.date}</p>
+          <h3>
+            <a href={pub.url} target="_blank" rel="noopener noreferrer">{pub.title} <Icon name="external" /></a>
+          </h3>
+          <p>Published with {pub.venue}, {pub.date}</p>
           {pub.description.map((line) => <p key={line} className="education-soft">{line}</p>)}
         </article>
       ))}

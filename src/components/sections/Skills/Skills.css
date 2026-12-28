@@ -1,5 +1,9 @@
 .skills > div {
-  padding-block: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: baseline;
+  gap: 4px clamp(20px, 3vw, 40px);
+  padding-block: 18px;
   border-top: 1px solid var(--rule);
 }
 
@@ -9,19 +13,23 @@
 }
 
 .skills dt {
-  margin-bottom: 8px;
   color: var(--soft);
 }
 
-.skills ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px clamp(18px, 2.4vw, 34px);
+.skills dd {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
-.skills li {
-  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+.skills > div:first-child dd {
+  font-size: clamp(1.375rem, 2.3vw, 1.75rem);
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .skills > div {
+    grid-template-columns: 1fr;
+  }
 }

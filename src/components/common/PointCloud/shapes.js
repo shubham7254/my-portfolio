@@ -1,6 +1,6 @@
 import { KIND, RANGE, STRIDE } from './engine';
 
-const { FILL, EDGE, LAMP, TRACE, DRIFT } = KIND;
+const { FILL, EDGE, LAMP, TRACE, DRIFT, FOUND, SOLID } = KIND;
 
 const createRandom = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -56,165 +56,170 @@ const createSketch = (seed) => {
   return { random, points, add, line, loop, face, box };
 };
 
-/** Side profile of a car pulled out to its width, resting on y = 0 and facing +z. */
-const car = (k, x, z, kind, edgeKind) => {
-  const profile = [[-0.4, 0.05], [-0.4, 0.17], [-0.27, 0.19], [-0.15, 0.31], [0.08, 0.31], [0.2, 0.19], [0.39, 0.15], [0.4, 0.05]];
-  const half = 0.17;
-  profile.forEach((a, i) => {
-    const b = profile[(i + 1) % profile.length];
-    const n = [0, b[0] - a[0], -(b[1] - a[1])];
-    const length = Math.hypot(n[1], n[2]);
-    const normal = n.map((v) => v / length);
-    k.face([x - half, a[1], z + a[0]], [half * 2, 0, 0], [0, b[1] - a[1], b[0] - a[0]], Math.round(length * 420), kind, 0.6, normal);
-    [-1, 1].forEach((s) => k.line([x + half * s, a[1], z + a[0]], [x + half * s, b[1], z + b[0]], edgeKind, 1, 0.009, [s * 0.9, 0.3, 0]));
-    if (a[1] > 0.1) k.line([x - half, a[1], z + a[0]], [x + half, a[1], z + a[0]], edgeKind, 0.9, 0.01, [0, 0.9, normal[2] * 0.4]);
-  });
-  [-1, 1].forEach((s) => {
-    k.face([x + half * s, 0.05, z - 0.35], [0, 0, 0.7], [0, 0.12, 0], 300, kind, 0.6, [s, 0, 0]);
-    [-0.22, 0.22].forEach((w) => {
-      for (let i = 0; i < 44; i += 1) {
-        const t = (i / 44) * Math.PI * 2;
-        k.add([x + half * s * 1.02, 0.055 + 0.055 * Math.sin(t), z + w + 0.055 * Math.cos(t)], edgeKind, 1, [s, 0, 0]);
+let vehicle = [];
+
+/** Takes the F-150's own points so that the street scene can park a few of them. */
+export const setVehicle = (buffer) => {
+  if (vehicle.length) return;
+  const view = new DataView(buffer);
+  for (let at = 0; at < buffer.byteLength; at += STRIDE) {
+    const kind = view.getUint8(at + 10);
+    if (kind <= KIND.TAIL) {
+      vehicle.push([
+        ...[0, 2, 4].map((o) => (view.getInt16(at + o, true) / 32767) * RANGE),
+        ...[6, 7, 8, 9].map((o) => view.getInt8(at + o) / 127), kind
+      ]);
+    }
+  }
+};
+
+const street = (k) => {
+  const floor = -0.4;
+  // road surface, lane marks, curbs and sidewalks
+  k.face([-0.6, floor, -1.2], [1.2, 0, 0], [0, 0, 2.4], 2600, FILL, 0.5, [0, 1, 0]);
+  [-0.6, 0.6].forEach((x) => [0, 0.03].forEach((h) => k.line([x, floor + h, -1.2], [x, floor + h, 1.2], EDGE, 0.8, 0.012)));
+  for (let z = -1.12; z < 1.15; z += 0.32) k.face([-0.016, floor + 0.002, z], [0.032, 0, 0], [0, 0, 0.17], 85, EDGE, 0.95);
+  k.face([-0.84, floor + 0.03, -1.2], [0.24, 0, 0], [0, 0, 2.4], 700, SOLID, 0.35, [0, 1, 0]);
+  // buildings on the far side, with lit window rows
+  [[-1.2, 0.66, 0.78], [-0.5, 0.92, 0.6], [0.14, 0.58, 0.52], [0.7, 0.8, 0.5]].forEach(([z, h, d], b) => {
+    k.box([-1.12, floor + 0.03, z], [0.28, h, d], 1200, FILL, EDGE, 0.5);
+    for (let y = 0.12; y < h - 0.07; y += 0.115) {
+      for (let w = 0.07; w < d - 0.08; w += 0.105) {
+        if ((Math.round(y * 100) + Math.round(w * 100) * 3 + b) % 5) k.face([-0.836, floor + y, z + w], [0, 0.055, 0], [0, 0, 0.05], 12, SOLID, 0.8, [1, 0, 0.1]);
       }
+    }
+  });
+  // the vehicles, picked out
+  [[0.3, 0.42, -1], [-0.3, 0.02, 1], [0.3, -0.78, -1]].forEach(([x, z, way]) => {
+    vehicle.forEach(([px, py, pz, nx, ny, nz, brightness, kind]) => {
+      if (k.random() > (kind === FILL ? 0.17 : 0.72)) return;
+      const size = 0.5;
+      k.add([x + pz * size * way, floor + (py + 0.322) * size, z - px * size * way], kind === FILL ? FOUND : LAMP, kind === FILL ? 0.85 : brightness, [nz * way, ny, -nx * way]);
     });
   });
 };
 
-const street = (k) => {
-  const floor = -0.42;
-  const lift = { ...k, add: ([x, y, z], ...r) => k.add([x, y + floor, z], ...r) };
-  lift.line = (a, b, ...r) => k.line([a[0], a[1] + floor, a[2]], [b[0], b[1] + floor, b[2]], ...r);
-  lift.face = (o, ...r) => k.face([o[0], o[1] + floor, o[2]], ...r);
-  lift.face([-0.62, 0, -1.25], [1.24, 0, 0], [0, 0, 2.5], 1500, FILL, 0.42);
-  [-0.62, 0.62].forEach((x) => lift.line([x, 0, -1.25], [x, 0, 1.25], EDGE, 0.8));
-  for (let z = -1.15; z < 1.2; z += 0.34) {
-    [-0.02, 0.02].forEach((x) => lift.line([x, 0, z], [x, 0, z + 0.17], EDGE, 1, 0.012));
+/** A run of short word-length strokes. */
+const words = (k, [x, y, z], width, kind, brightness, rows = 2) => {
+  let at = 0;
+  while (at < width - 0.02) {
+    const length = Math.min(width - at, 0.05 + k.random() * 0.11);
+    for (let r = 0; r < rows; r += 1) k.line([x + at, y + r * 0.009, z], [x + at + length, y + r * 0.009, z], kind, brightness, 0.008);
+    at += length + 0.026;
   }
-  car(lift, 0.31, 0.55, LAMP, LAMP);
-  car(lift, -0.31, 0.05, LAMP, LAMP);
-  car(lift, 0.31, -0.62, LAMP, LAMP);
-  // city blocks, left out where they would hide the cars
-  [[-1.1, -1.25, 0.62], [0.8, -1.1, 0.5], [0.8, -0.35, 0.84], [0.8, 0.4, 0.4]].forEach(([x, z, h]) => {
-    k.box([x, floor, z], [0.32, h, 0.6], 420, FILL, EDGE, 0.42);
-  });
 };
 
 const pages = (k) => {
-  [-0.3, -0.15, 0].forEach((z, i) => {
-    const x = -0.72 + i * 0.07;
-    const y = -0.78 - i * 0.03 + 0.06;
-    k.loop([[x, y, z], [x + 1.02, y, z], [x + 1.02, y + 1.42, z], [x, y + 1.42, z]], EDGE, i === 2 ? 1 : 0.55);
-    if (i < 2) return;
-    k.face([x, y, z], [1.02, 0, 0], [0, 1.42, 0], 700, FILL, 0.35);
-    for (let row = 0; row < 17; row += 1) {
-      const kept = [3, 8, 13].includes(row);
-      const end = row % 5 === 4 ? 0.5 : 0.8 + 0.08 * Math.sin(row * 7);
-      const at = y + 1.3 - row * 0.073;
-      const thickness = kept ? [0, 0.012, 0.024] : [0];
-      thickness.forEach((t) => k.line([x + 0.09, at + t, z], [x + end, at + t, z], kept ? LAMP : FILL, 1, 0.009));
-    }
-  });
+  const [w, h] = [1.04, 1.44];
+  for (let i = 0; i < 9; i += 1) {
+    // the stack, seen from its edges
+    const z = -0.02 - i * 0.03;
+    const slip = Math.sin(i * 2.4) * 0.012;
+    k.loop([[-0.78 + slip, -0.7, z], [-0.78 + w + slip, -0.7, z], [-0.78 + w + slip, -0.7 + h, z], [-0.78 + slip, -0.7 + h, z]], EDGE, i ? 0.34 : 1, 0.011);
+  }
+  k.face([-0.78, -0.7, 0], [w, 0, 0], [0, h, 0], 3000, SOLID, 0.3, [0, 0, 1]);
+  words(k, [-0.68, 0.6, 0.01], 0.5, EDGE, 1, 4);
+  for (let row = 0; row < 19; row += 1) {
+    const y = 0.48 - row * 0.057;
+    const kept = [3, 9, 15].includes(row);
+    if (kept) k.face([-0.7, y - 0.014, 0.012], [0.86, 0, 0], [0, 0.038, 0], 420, FOUND, 0.9, [0, 0.3, 0.95]);
+    else words(k, [-0.68, y, 0.01], row % 6 === 5 ? 0.42 : 0.84, FILL, 1);
+  }
   // the summary: only the lines that matter
-  const [x, y, z] = [0.36, -0.74, 0.34];
-  k.loop([[x, y, z], [x + 0.62, y, z], [x + 0.62, y + 0.46, z], [x, y + 0.46, z]], EDGE, 1, 0.009);
-  [0.33, 0.22, 0.11].forEach((dy, i) => [0, 0.012, 0.024].forEach((t) => {
-    k.line([x + 0.08, y + dy + t, z], [x + (i === 2 ? 0.36 : 0.54), y + dy + t, z], LAMP, 1, 0.009);
-  }));
+  k.box([0.3, -0.84, 0.3], [0.8, 0.58, 0.02], 2300, SOLID, EDGE, 0.42);
+  [0.4, 0.28, 0.16].forEach((dy, i) => k.face([0.38, -0.84 + dy, 0.33], [i === 2 ? 0.4 : 0.64, 0, 0], [0, 0.046, 0], 480, FOUND, 1, [0, 0.3, 0.95]));
 };
 
 const speech = (k) => {
-  for (let i = 0; i < 25; i += 1) {
-    const x = -1.12 + i * 0.041;
-    const envelope = Math.sin((i / 24) * Math.PI) ** 0.7;
-    const h = 0.05 + 0.5 * envelope * Math.abs(Math.sin(i * 1.7) * 0.6 + Math.sin(i * 0.63) * 0.4);
-    [-0.006, 0.006].forEach((dx) => k.line([x + dx, -h, 0], [x + dx, h, 0], EDGE, 0.95, 0.011));
+  for (let i = 0; i < 17; i += 1) {
+    const envelope = Math.sin(((i + 0.6) / 17) * Math.PI) ** 0.7;
+    const h = 0.06 + 0.5 * envelope * Math.abs(Math.sin(i * 1.7) * 0.6 + Math.sin(i * 0.63) * 0.4);
+    k.box([-1.14 + i * 0.062, -h, -0.02], [0.034, h * 2, 0.04], 130 + h * 900, SOLID, SOLID, 0.95);
   }
-  const [x, y, w, h] = [0.08, -0.5, 1.06, 1];
-  [0, 0.03].forEach((inset) => k.loop([
-    [x + inset, y + inset, 0], [x + w - inset, y + inset, 0], [x + w - inset, y + h - inset, 0], [x + inset, y + h - inset, 0]
-  ], EDGE, 1, 0.009));
-  const ridge = (s) => 0.3 + 0.2 * Math.abs(Math.sin(s * 4.2 + 0.5)) + 0.07 * Math.sin(s * 11);
-  const near = (s) => 0.2 + 0.08 * Math.sin(s * 5 + 2);
-  for (let i = 0; i <= 160; i += 1) {
-    const s = 0.04 + (i / 160) * 0.92;
-    k.add([x + s * w, y + ridge(s) * h, 0], EDGE, 1);
-    k.add([x + s * w, y + near(s) * h, 0.02], EDGE, 0.8);
-  }
-  for (let i = 0; i < 2600; i += 1) {
-    const s = 0.04 + k.random() * 0.92;
-    const top = ridge(s);
-    k.add([x + s * w, y + (0.04 + Math.sqrt(k.random()) * (top - 0.04)) * h, 0], FILL, 0.6);
-  }
-  for (let i = 0; i < 800; i += 1) {
-    const r = 0.115 * Math.sqrt(k.random());
+  const [x, y, w, h] = [0.06, -0.52, 1.08, 1.04];
+  // frame: four bars with depth
+  [[x - 0.05, y - 0.05, w + 0.1, 0.05], [x - 0.05, y + h, w + 0.1, 0.05], [x - 0.05, y, 0.05, h], [x + w, y, 0.05, h]].forEach(([bx, by, bw, bh]) => {
+    k.box([bx, by, -0.05], [bw, bh, 0.1], 900, SOLID, EDGE, 0.6);
+  });
+  const ridges = [
+    { z: -0.14, top: (s) => 0.44 + 0.2 * Math.abs(Math.sin(s * 4.1 + 0.6)) + 0.03 * Math.sin(s * 23), b: 0.45 },
+    { z: -0.08, top: (s) => 0.3 + 0.13 * Math.abs(Math.sin(s * 5.6 + 2.2)) + 0.02 * Math.sin(s * 31), b: 0.65 },
+    { z: -0.02, top: (s) => 0.17 + 0.05 * Math.sin(s * 5 + 2), b: 0.95 }
+  ];
+  ridges.forEach(({ z, top, b }) => {
+    for (let i = 0; i <= 200; i += 1) k.add([x + (i / 200) * w, y + top(i / 200) * h, z], EDGE, 0.5 + b * 0.5);
+    for (let i = 0; i < 2300; i += 1) {
+      const s = k.random();
+      k.add([x + s * w, y + top(s) * h * Math.sqrt(k.random()), z], FILL, b);
+    }
+  });
+  for (let i = 0; i < 1500; i += 1) {
+    // sun, shaded as a ball
     const t = k.random() * Math.PI * 2;
-    k.add([x + 0.72 * w + r * Math.cos(t), y + 0.76 * h + r * Math.sin(t), 0], LAMP, 1);
+    const r = Math.sqrt(k.random());
+    k.add([x + 0.72 * w + 0.13 * r * Math.cos(t), y + 0.8 * h + 0.13 * r * Math.sin(t), -0.16], FOUND, 1, [r * Math.cos(t) * 0.7, r * Math.sin(t) * 0.7, Math.sqrt(1 - r * r * 0.5)]);
   }
 };
 
 const newscast = (k) => {
-  [-0.4, -0.2, 0].forEach((z, i) => {
-    const s = 0.86 + i * 0.07;
-    const lift = 0.16 + (2 - i) * 0.12;
-    const corners = [[-s, lift - s * 0.56, z], [s, lift - s * 0.56, z], [s, lift + s * 0.56, z], [-s, lift + s * 0.56, z]];
-    k.loop(corners, EDGE, 0.45 + i * 0.27, 0.01);
+  [-0.44, -0.24].forEach((z, i) => {
+    const s = 0.82 + i * 0.09;
+    const y = 0.28 - i * 0.05;
+    k.loop([[-s, y - s * 0.56, z], [s, y - s * 0.56, z], [s, y + s * 0.56, z], [-s, y + s * 0.56, z]], EDGE, 0.4 + i * 0.25, 0.01);
   });
-  k.face([-1, -0.4, 0], [2, 0, 0], [0, 1.12, 0], 1500, FILL, 0.4);
-  for (let i = 0; i < 1300; i += 1) {
-    // play mark
+  k.box([-1.02, -0.4, -0.05], [2.04, 1.16, 0.08], 5200, FILL, EDGE, 0.5);
+  for (let i = 0; i < 2600; i += 1) {
+    // play mark, front face
     let a = k.random();
     let b = k.random();
     if (a + b > 1) { a = 1 - a; b = 1 - b; }
-    k.add([-0.17 + a * 0.44, 0.44 - a * 0.25 - b * 0.5, 0.03], LAMP, 1);
+    k.add([-0.18 + a * 0.46, 0.48 - a * 0.26 - b * 0.52, 0.07], FOUND, 1, [0.1, 0.3, 0.9]);
   }
-  [[-0.88, -0.2, 0.62], [-0.88, -0.29, 0.38]].forEach(([x, y, w]) => [0, 0.013].forEach((t) => k.line([x, y + t, 0.01], [x + w, y + t, 0.01], EDGE, 1, 0.01)));
-  for (let i = 0; i < 48; i += 1) {
+  k.loop([[-0.18, 0.48, 0.07], [0.28, 0.22, 0.07], [-0.18, -0.04, 0.07]], LAMP, 1, 0.008);
+  k.face([-0.92, -0.3, 0.035], [0.86, 0, 0], [0, 0.11, 0], 900, SOLID, 0.95, [0, 0.2, 1]);
+  k.face([-0.92, -0.17, 0.035], [0.4, 0, 0], [0, 0.05, 0], 300, FOUND, 1, [0, 0.2, 1]);
+  for (let i = 0; i < 34; i += 1) {
     // narration track
-    const x = -0.98 + i * 0.0417;
-    const h = 0.02 + 0.1 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + 0.4));
-    k.line([x, -0.66 - h, 0], [x, -0.66 + h, 0], i < 19 ? LAMP : EDGE, 0.9, 0.009);
+    const h = 0.025 + 0.12 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + 0.4));
+    const kind = i < 14 ? FOUND : SOLID;
+    k.box([-1 + i * 0.0595, -0.68 - h, -0.015], [0.03, h * 2, 0.03], 60 + h * 700, kind, kind, 0.95);
+  }
+};
+
+/** Points over a bent rod: `path(t)` gives its centre, for t from 0 to 1. */
+const rod = (k, path, radius, count, kind, brightness) => {
+  for (let i = 0; i < count; i += 1) {
+    const t = k.random();
+    const c = path(t);
+    const d = path(Math.min(1, t + 0.01)).map((v, j) => v - path(Math.max(0, t - 0.01))[j]);
+    const n = [k.random() - 0.5, k.random() - 0.5, k.random() - 0.5];
+    const along = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1);
+    const out = n.map((v, j) => v - d[j] * along);
+    const size = Math.hypot(...out) || 1;
+    k.add(c.map((v, j) => v + (out[j] / size) * radius), kind, brightness, out.map((v) => v / size));
   }
 };
 
 const ribcage = (k) => {
   for (let i = 0; i < 13; i += 1) {
-    // spine
-    const y = 0.86 - i * 0.135;
-    for (let j = 0; j < 70; j += 1) {
-      const t = (j / 35) * Math.PI;
-      k.add([0.062 * Math.cos(t), y + (j % 2 ? 0.036 : -0.036), -0.36 + 0.05 * Math.sin(t)], EDGE, 0.7, [Math.cos(t), 0, Math.sin(t) || 0.1]);
-    }
+    const y = 0.84 - i * 0.135;
+    rod(k, (t) => [0.075 * Math.cos(t * 6.28), y, -0.36 + 0.06 * Math.sin(t * 6.28)], 0.036, 260, SOLID, 0.75);
   }
   for (let i = 0; i < 10; i += 1) {
     const f = i / 9;
     const y = 0.8 - f * 1.06;
     const rx = 0.34 + 0.38 * Math.sin((0.16 + f * 0.62) * Math.PI);
     const rz = 0.24 + 0.17 * Math.sin((0.16 + f * 0.6) * Math.PI);
-    const reach = i < 7 ? 0.93 : 0.93 - (i - 6) * 0.13;
-    [-1, 1].forEach((s) => {
-      for (let j = 0; j < 460; j += 1) {
-        const t = (j / 460) * reach * Math.PI;
-        const around = k.random() * Math.PI * 2;
-        const r = 0.021;
-        k.add([
-          s * (0.05 + rx * Math.sin(t)) + r * Math.cos(around) * 0.4,
-          y - 0.3 * Math.sin(t * 0.62) + r * Math.sin(around),
-          -0.34 + rz * (1 - Math.cos(t)) + r * Math.cos(around)
-        ], EDGE, 1, [s * Math.sin(t) * 0.9, 0.1, -Math.cos(t) * 0.9]);
-      }
-    });
+    const reach = (i < 7 ? 0.93 : 0.93 - (i - 6) * 0.13) * Math.PI;
+    [-1, 1].forEach((s) => rod(k, (t) => [
+      s * (0.05 + rx * Math.sin(t * reach)), y - 0.3 * Math.sin(t * reach * 0.62), -0.34 + rz * (1 - Math.cos(t * reach))
+    ], 0.023, 720, SOLID, 1));
   }
-  k.face([-0.05, -0.02, 0.44], [0.1, 0, 0], [0, 0.6, 0], 260, EDGE, 0.7);
-  [-1, 1].forEach((s) => {
-    for (let i = 0; i < 500; i += 1) {
-      // lungs
-      const [a, b, c] = [k.random() * 2 - 1, k.random() * 2 - 1, k.random() * 2 - 1];
-      if (a * a + b * b + c * c <= 1) k.add([s * 0.33 + a * 0.23, 0.18 + b * 0.5, 0.02 + c * 0.22], FILL, 0.6);
-    }
-  });
-  for (let i = 0; i < 700; i += 1) {
+  [-1, 1].forEach((s) => rod(k, (t) => [s * (0.05 + t * 0.62), 0.8 + 0.07 * Math.sin(t * 5), 0.16 - t * 0.28], 0.026, 420, SOLID, 1));
+  rod(k, (t) => [0, 0.72 - t * 0.66, 0.42], 0.045, 800, SOLID, 0.9);
+  for (let i = 0; i < 1700; i += 1) {
     // the finding
-    const r = 0.17 * k.random() ** 0.7;
+    const r = 0.17 * k.random() ** 0.6;
     const t = k.random() * Math.PI * 2;
     const p = Math.acos(2 * k.random() - 1);
     k.add([0.36 + r * Math.sin(p) * Math.cos(t), -0.02 + r * Math.cos(p), 0.1 + r * Math.sin(p) * Math.sin(t)], LAMP, 0.95);
@@ -223,43 +228,47 @@ const ribcage = (k) => {
 
 const evidence = (k) => {
   // SHAP plot: each word pushes the verdict one way or the other
-  const weights = [0.92, -0.7, 0.58, 0.46, -0.38, 0.3, -0.22, 0.15, -0.1];
+  const weights = [0.95, -0.72, 0.6, 0.46, -0.4, 0.32, -0.24, 0.17, -0.12];
   weights.forEach((w, i) => {
-    const y = 0.7 - i * 0.18;
-    const kind = w > 0 ? LAMP : FILL;
-    k.box([Math.min(0, w), y - 0.05, -0.08], [Math.abs(w), 0.1, 0.16], 160 + Math.abs(w) * 900, kind, w > 0 ? LAMP : EDGE, 0.7);
+    const y = 0.74 - i * 0.185;
+    k.box([Math.min(0, w), y - 0.06, -0.09], [Math.abs(w), 0.12, 0.18], 500 + Math.abs(w) * 3600, w > 0 ? FOUND : FILL, w > 0 ? LAMP : EDGE, 0.95);
   });
-  k.line([0, -0.92, 0.09], [0, 0.9, 0.09], EDGE, 1, 0.009);
-  k.line([-1.05, -0.92, 0.09], [1.05, -0.92, 0.09], EDGE, 0.6);
-  for (let x = -1; x <= 1; x += 0.25) k.line([x, -0.92, 0.09], [x, -0.88, 0.09], EDGE, 0.8, 0.009);
+  [-0.004, 0.004].forEach((x) => k.line([x, -0.94, 0.1], [x, 0.9, 0.1], EDGE, 1, 0.008));
+  k.line([-1.08, -0.94, 0.1], [1.08, -0.94, 0.1], EDGE, 0.8, 0.009);
+  for (let x = -1; x <= 1; x += 0.25) k.line([x, -0.94, 0.1], [x, -0.9, 0.1], EDGE, 0.9, 0.008);
 };
 
 const satellite = (k) => {
-  k.box([-0.17, -0.24, -0.17], [0.34, 0.48, 0.34], 1100, FILL, EDGE, 0.7);
+  k.box([-0.18, -0.26, -0.18], [0.36, 0.52, 0.36], 4600, SOLID, EDGE, 0.85);
+  k.box([-0.1, -0.16, 0.18], [0.2, 0.2, 0.05], 600, FILL, EDGE, 0.9);
   [-1, 1].forEach((s) => {
-    k.line([s * 0.17, 0, 0], [s * 0.3, 0, 0], EDGE, 1, 0.008);
-    k.face([s * 0.3, -0.21, 0], [s * 0.84, 0, 0], [0, 0.42, 0], 900, LAMP, 0.55);
-    for (let i = 0; i <= 6; i += 1) k.line([s * (0.3 + i * 0.14), -0.21, 0], [s * (0.3 + i * 0.14), 0.21, 0], LAMP, 1);
-    for (let i = 0; i <= 3; i += 1) k.line([s * 0.3, -0.21 + i * 0.14, 0], [s * 1.14, -0.21 + i * 0.14, 0], LAMP, 1);
+    rod(k, (t) => [s * (0.18 + t * 0.12), 0, 0], 0.018, 160, SOLID, 1);
+    for (let i = 0; i < 6; i += 1) {
+      for (let j = 0; j < 3; j += 1) {
+        const x = s > 0 ? 0.305 + i * 0.142 : -0.305 - 0.13 - i * 0.142;
+        k.face([x, -0.215 + j * 0.146, 0], [0.13, 0, 0], [0, 0.134, 0], 150, FOUND, 0.9, [0, 0.35, 0.93]);
+      }
+    }
+    k.loop([[s * 0.3, -0.222, 0], [s * 1.15, -0.222, 0], [s * 1.15, 0.222, 0], [s * 0.3, 0.222, 0]], LAMP, 1, 0.009);
   });
-  for (let i = 0; i < 1100; i += 1) {
+  for (let i = 0; i < 2600; i += 1) {
     // dish
-    const r = i % 5 === 0 ? 0.24 : 0.24 * Math.sqrt(k.random());
+    const r = i % 7 === 0 ? 0.27 : 0.27 * Math.sqrt(k.random());
     const t = k.random() * Math.PI * 2;
-    k.add([r * Math.cos(t), 0.42 + r * r * 2.2, r * Math.sin(t)], i % 5 === 0 ? EDGE : FILL, 0.85);
+    k.add([r * Math.cos(t), 0.42 + r * r * 2, r * Math.sin(t)], i % 7 === 0 ? EDGE : SOLID, 0.9, i % 7 === 0 ? undefined : [-r * 2 * Math.cos(t), 0.75, 0.35 - r * 2 * Math.sin(t)]);
   }
-  k.line([0, 0.24, 0], [0, 0.72, 0], EDGE, 1, 0.008);
-  k.line([0, -0.24, 0], [0, -0.6, 0], EDGE, 1, 0.008);
+  rod(k, (t) => [0, 0.26 + t * 0.44, 0], 0.012, 260, SOLID, 1);
+  rod(k, (t) => [0, -0.26 - t * 0.34, 0], 0.01, 180, SOLID, 1);
 };
 
-const PROJECT_POINTS = 11000;
+const PROJECT_POINTS = 32000;
 
 /** One shape per project id, with the angle it reads best from. */
 export const projectShapes = {
   1: { draw: pages, yaw: -0.5, pitch: 0.12 },
   2: { draw: speech, yaw: 0.32, pitch: 0.08 },
   3: { draw: newscast, yaw: 0.48, pitch: 0.16 },
-  4: { draw: street, yaw: 0.62, pitch: 0.5 },
+  4: { draw: street, yaw: -0.62, pitch: 0.33 },
   5: { draw: ribcage, yaw: 0.35, pitch: 0.05 },
   6: { draw: evidence, yaw: -0.45, pitch: 0.2 },
   7: { draw: satellite, yaw: 0.6, pitch: 0.32 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import Icon from '../../common/Icon/Icon';
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../../data/links';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_URL } from '../../../data/links';
 import './Hero.css';
 
 const Hero = () => (
@@ -25,6 +25,9 @@ const Hero = () => (
         <li><a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"><Icon name="github" /> GitHub</a></li>
         <li><a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" /> LinkedIn</a></li>
         <li><a href={`mailto:${EMAIL}`}><Icon name="mail" /> Email</a></li>
+        <li className="hero-resume">
+          <a href={RESUME_URL} download="Shubham_Jagtap_Resume.pdf"><Icon name="download" /> Resume</a>
+        </li>
       </ul>
       <p>Drag to turn the truck</p>
     </div>

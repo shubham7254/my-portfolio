@@ -1,14 +1,46 @@
-.role {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: 16px clamp(24px, 3vw, 48px);
-  padding-block: 32px;
-  border-top: 1px solid var(--rule);
+.roles {
+  --signal: clamp(36px, 6vw, 72px);
+  position: relative;
+  padding-left: calc(var(--signal) + clamp(12px, 2vw, 28px));
 }
 
-.role:first-child {
-  padding-top: 0;
-  border-top: 0;
+.career-signal {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--signal);
+  height: 100%;
+  overflow: visible;
+}
+
+.career-signal path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
+}
+
+.signal-dim {
+  stroke: var(--field);
+}
+
+.signal-lit {
+  /* everything above the reading line is lit */
+  clip-path: polygon(-50px -50px, 200px -50px, 200px var(--lit, 0), -50px var(--lit, 0));
+}
+
+.signal-lit path {
+  stroke: var(--accent);
+}
+
+.signal-lit circle {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.role + .role {
+  margin-top: 48px;
 }
 
 .role h3 {
@@ -17,28 +49,21 @@
   letter-spacing: -0.01em;
 }
 
-.role-current h3 {
-  font-size: clamp(1.75rem, 3.6vw, 3rem);
+.role-lead h3 {
+  font-size: clamp(1.625rem, 3.2vw, 2.625rem);
   letter-spacing: -0.025em;
 }
 
-.role-current {
-  grid-template-columns: minmax(0, 1fr);
-  padding-bottom: 48px;
-}
-
-.role-current ul {
-  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
-}
-
 .role-company {
-  margin: 6px 0;
+  margin-top: 8px;
   font-weight: 500;
   line-height: 1.4;
 }
 
-.role-current .role-company {
+.role-lead .role-company {
   color: var(--accent);
+  font-size: 1.1875rem;
+  font-weight: 600;
 }
 
 .role-meta {
@@ -46,20 +71,37 @@
   font-size: 1rem;
 }
 
+.role ul {
+  max-width: 62ch;
+  margin-top: 14px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.role li::marker {
+  color: var(--field);
+}
+
 .role li + li {
   margin-top: 10px;
 }
 
-.role-tags {
-  margin-top: 16px;
+/* one line needs no bullet */
+.role li:only-child {
+  margin-left: -1.1em;
+  list-style: none;
+}
+
+.role-lead li {
+  font-size: 1.125rem;
 }
 
 .other-roles {
-  border-top: 1px solid var(--rule);
+  margin-top: 40px;
 }
 
 .other-roles summary {
-  padding: 18px 0;
+  padding: 12px 0;
   font-weight: 600;
   cursor: pointer;
 }
@@ -68,8 +110,6 @@
   color: var(--accent);
 }
 
-@media (max-width: 640px) {
-  .role {
-    grid-template-columns: 1fr;
-  }
+.other-roles .role {
+  margin-top: 20px;
 }

@@ -65,8 +65,8 @@ const Contact = () => {
       <div className="contact-intro">
         <h2 className="band-title">Let's connect</h2>
         <p className="contact-lead">
-          I'm a Data Scientist at Ford, and I'm always happy to talk about AI/ML, research, and collaboration
-          ideas. Send me a message and let's connect!
+          Working on vehicle data, prognostics or applied machine learning? Tell me what you're building,
+          or what you're stuck on.
         </p>
         <ul className="contact-links">
           <li><a href={`mailto:${EMAIL}`}><Icon name="mail" /> {EMAIL}</a></li>

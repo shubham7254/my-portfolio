@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+const REST_AFTER = 10; // seconds without scrolling or pointer movement before the motion settles
+
 // A point is 12 bytes: position (3 x int16, full range = RANGE units, y up), normal (3 x int8),
 // brightness (int8), kind (uint8) and one byte of padding.
 export const STRIDE = 12;
@@ -16,7 +18,9 @@ export const KIND = {
   LAMP_GLOW: 6,
   TAIL_GLOW: 7,
   TRACE: 8, // moving signal lines; normal.x holds a seed, normal.y the height
-  DRIFT: 9 // the one signal that is going wrong
+  DRIFT: 9, // the one signal that is going wrong
+  FOUND: 10, // a lit surface in the accent color: what a model picked out
+  SOLID: 11 // a lit surface in the light color
 };
 
 const VERTEX = `
@@ -26,7 +30,7 @@ attribute float kindA, kindB, index;
 uniform vec2 size;               // canvas, css px
 uniform vec4 frameA, frameB;     // centre x, centre y, px per unit x, px per unit y
 uniform vec2 viewA, viewB;       // yaw, pitch
-uniform float blend, scatter, gather, lamps, time, dpr;
+uniform float blend, scatter, gather, lamps, time, grain, dpr;
 varying vec4 color;
 varying float soft;
 
@@ -49,7 +53,7 @@ vec3 trace(vec3 p, vec4 surface, float kind) {
 void place(vec3 position, vec4 surface, float kind, vec4 frame, vec2 view, float lit,
            out vec2 at, out vec4 ink, out float px) {
   vec3 p = position * ${RANGE.toFixed(1)};
-  bool line = kind > 7.5;
+  bool line = kind > 7.5 && kind < 9.5;
   if (line) p = trace(p, surface, kind);
   float cy = cos(view.x), sy = sin(view.x), cp = cos(view.y), sp = sin(view.y);
   mat3 turn = mat3(1., 0., 0., 0., cp, sp, 0., -sp, cp) * mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy);
@@ -72,9 +76,11 @@ void place(vec3 position, vec4 surface, float kind, vec4 frame, vec2 view, float
   else if (kind < 3.5) { ink = vec4(red, a * mix(.03, 1., facing)); px = 2.6 * zoom; }
   else if (kind < 4.5) { ink = vec4(paint, a * .5); px = 1.8 * zoom; }
   else if (kind < 5.5) { ink = vec4(warm, a * .8 * lit); px = 2.1 * zoom; }
-  else if (kind < 7.5) { ink = vec4(kind < 6.5 ? warm : red, .42 * smoothstep(.1, .8, n.z) * lit); px = 210. * zoom; }
+  else if (kind < 7.5) { ink = vec4(kind < 6.5 ? warm : red, .5 * smoothstep(.1, .8, n.z) * lit); px = 130. * zoom; }
   else if (kind < 8.5) { ink = vec4(mix(paint, ice, .25), a); px = 1.7; }
-  else { ink = vec4(warm, a); px = 2.8; }
+  else if (kind < 9.5) { ink = vec4(warm, a); px = 2.8; }
+  else if (kind < 10.5) { ink = vec4(mix(warm * vec3(.62, .5, .45), mix(warm, ice, .25), light), a * facing * (.42 + light)); px = 2.1 * zoom; }
+  else { ink = vec4(mix(paint, ice, .3 + .7 * light), a * facing * (.35 + light)); px = 2.1 * zoom; }
 }
 
 void main() {
@@ -96,7 +102,7 @@ void main() {
   float px = mix(pxA, pxB, t);
   soft = step(20., px);
   gl_Position = vec4(at / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
-  gl_PointSize = max(1., px * dpr);
+  gl_PointSize = max(1., px * grain * dpr);
 }`;
 
 const FRAGMENT = `
@@ -111,7 +117,7 @@ void main() {
   gl_FragColor = vec4(color.rgb * a, a * (1. - soft)); // glows only add light
 }`;
 
-const UNIFORMS = ['size', 'frameA', 'frameB', 'viewA', 'viewB', 'blend', 'scatter', 'gather', 'lamps', 'time', 'dpr'];
+const UNIFORMS = ['size', 'frameA', 'frameB', 'viewA', 'viewB', 'blend', 'scatter', 'gather', 'lamps', 'time', 'grain', 'dpr'];
 
 const createRenderer = (canvas) => {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false });
@@ -157,7 +163,7 @@ const createRenderer = (canvas) => {
     }
   };
 
-  const render = ({ a, b = a, blend = 0, scatter = 0, gather = 1, lamps = 1, time = 0 }) => {
+  const render = ({ a, b = a, blend = 0, scatter = 0, gather = 1, lamps = 1, time = 0, grain = 1 }) => {
     const { clientWidth: w, clientHeight: h } = canvas;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -171,7 +177,7 @@ const createRenderer = (canvas) => {
     gl.uniform4fv(u.frameB, b.frame);
     gl.uniform2f(u.viewA, a.yaw, a.pitch);
     gl.uniform2f(u.viewB, b.yaw, b.pitch);
-    Object.entries({ blend, scatter, gather, lamps, time, dpr }).forEach(([name, value]) => gl.uniform1f(u[name], value));
+    Object.entries({ blend, scatter, gather, lamps, time, grain, dpr }).forEach(([name, value]) => gl.uniform1f(u[name], value));
     gl.drawArrays(gl.POINTS, 0, count);
   };
 
@@ -195,9 +201,11 @@ export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: re
 
 /**
  * Runs `setup(renderer)` once the canvas is near the screen, then calls the frame function it
- * resolves to on every animation frame while the canvas is visible.
+ * resolves to on every animation frame while the canvas is visible. The function gets the seconds
+ * passed, and the same scaled down to 0 as the motion settles; drawing stops once it has.
+ * `onState` hears 'live' after the first frame, or 'failed'.
  */
-export const usePointCloud = (canvasRef, setup) => {
+export const usePointCloud = (canvasRef, setup, onState) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     let frame = 0;
@@ -206,16 +214,37 @@ export const usePointCloud = (canvasRef, setup) => {
     let started = false;
     let stopped = false;
     let draw = null;
+    let idle = 0;
+    let live = false;
 
     const tick = (now) => {
       frame = 0;
-      draw(Math.min((now - last) / 1000, 0.05));
+      const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      wake();
+      idle += dt;
+      draw(dt, dt * Math.max(0, Math.min(1, (REST_AFTER - idle) / 2)));
+      if (!live) {
+        live = true;
+        if (onState) onState('live');
+      }
+      if (idle < REST_AFTER) wake();
+    };
+    const fail = (error) => {
+      console.error('Point cloud failed to load:', error);
+      if (onState) onState('failed');
     };
     const wake = () => {
       if (!frame && draw && onScreen && !stopped) frame = requestAnimationFrame(tick);
     };
+
+    const stir = () => {
+      idle = 0;
+      wake();
+    };
+    const listening = new AbortController();
+    ['scroll', 'pointermove', 'pointerdown', 'keydown', 'focusin', 'resize'].forEach((type) => {
+      window.addEventListener(type, stir, { passive: true, signal: listening.signal });
+    });
 
     const visibility = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
@@ -225,8 +254,8 @@ export const usePointCloud = (canvasRef, setup) => {
         if (renderer) {
           Promise.resolve(setup(renderer))
             .then((fn) => { draw = fn; wake(); })
-            .catch((error) => console.error('Point cloud failed to load:', error));
-        }
+            .catch(fail);
+        } else fail(new Error('WebGL is not available'));
       }
       wake();
     }, { rootMargin: '200px' });
@@ -234,10 +263,11 @@ export const usePointCloud = (canvasRef, setup) => {
 
     return () => {
       stopped = true;
+      listening.abort();
       cancelAnimationFrame(frame);
       visibility.disconnect();
     };
-  }, [canvasRef, setup]);
+  }, [canvasRef, setup, onState]);
 };
 
 /** Lets the person turn a shape by dragging across `element`. Returns the live angles. */

@@ -21,7 +21,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.75rem, min(7.1vw, 15vh), 6.125rem);
+  font-size: clamp(2.75rem, min(7.1vw, 15vh), 6rem);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.035em;
@@ -79,6 +79,19 @@
   color: var(--text);
 }
 
+.hero-resume {
+  display: none; /* it is in the menu bar on wider screens */
+}
+
+/* A still picture stands in when the canvas can't run */
+.opening[data-cloud='failed'] .truck-spot {
+  background: url('../../../images/truck-still.jpg') center / contain no-repeat;
+}
+
+.opening:not([data-cloud='live']) .hero-foot p {
+  visibility: hidden;
+}
+
 .hero-foot p {
   /* leaves room for the floating chat button */
   margin-right: max(0px, 260px - max(5vw, (100vw - 1240px) / 2));
@@ -89,6 +102,10 @@
 @media (max-width: 860px) {
   .hero-foot p {
     display: none;
+  }
+
+  .hero-resume {
+    display: block;
   }
 }
 

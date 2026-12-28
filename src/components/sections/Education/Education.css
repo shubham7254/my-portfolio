@@ -12,6 +12,20 @@
   letter-spacing: -0.01em;
 }
 
+.publication h3 a {
+  text-decoration-color: var(--field);
+  text-underline-offset: 5px;
+}
+
+.publication h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.publication h3 svg {
+  display: inline;
+  vertical-align: -3px;
+}
+
 .education-soft {
   color: var(--soft);
 }

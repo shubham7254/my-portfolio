@@ -22,6 +22,8 @@
 }
 
 html {
+  scrollbar-color: var(--field) var(--bg);
+  caret-color: var(--accent);
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-height);
   -webkit-text-size-adjust: 100%;
@@ -63,8 +65,18 @@ h3 {
   text-wrap: balance;
 }
 
-p {
+p,
+li {
   text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.menu-open {
+  overflow: hidden;
 }
 
 :focus-visible {

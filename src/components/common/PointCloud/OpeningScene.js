@@ -30,15 +30,15 @@ const OpeningScene = ({ children }) => {
     let age = still ? 9 : 0;
     let sway = 0;
 
-    return (dt) => {
+    return (dt, moving) => {
       const origin = canvasRef.current.getBoundingClientRect().top;
       const spot = truckSpot.getBoundingClientRect();
       const field = signalField.getBoundingClientRect();
       const view = canvasRef.current.clientHeight;
       if (!still) {
-        time += dt;
+        time += moving;
         age += dt;
-        if (!drag.held) sway += dt * 0.3;
+        if (!drag.held) sway += moving * 0.3;
       }
       const [tx, ty] = middle(spot);
       const [fx, fy] = middle(field);
@@ -66,7 +66,9 @@ const OpeningScene = ({ children }) => {
     };
   }, []);
 
-  usePointCloud(canvasRef, setup);
+  // CSS shows still pictures if the canvas can't run
+  const onState = useCallback((state) => { sceneRef.current.dataset.cloud = state; }, []);
+  usePointCloud(canvasRef, setup, onState);
 
   return (
     <div className="opening" ref={sceneRef}>

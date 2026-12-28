@@ -1,13 +1,13 @@
 export const publicationsData = [
   {
     id: 1,
-    title: "Legal Document Summarization Using LegalBERT & DistilBART",
-    venue: "IEEE Xplore",
-    date: "Published: Jun 2023",
+    title: "Legal Data Assistive Tool Using Deep Learning",
+    venue: "IEEE",
+    date: "June 2023",
+    url: "https://ieeexplore.ieee.org/document/10176784",
     authors: "Co-authored",
     description: [
-      "Co-authored IEEE paper on legal document summarization using LegalBERT & DistilBART.",
-      "Handled model development, dataset curation, and evaluation.",
+      "Co-authored. Summarizes legal documents with DistilBART and Legal Pegasus. Handled model development, dataset curation and evaluation.",
     ],
     tags: ["Deep Learning", "NLP", "Transformers", "Legal AI", "Text Summarization", "IEEE"],
   },
@@ -21,7 +21,7 @@ export const educationData = [
     school: "University of Michigan-Dearborn, USA",
     details: [
       "Completed graduate coursework in Machine Learning, Deep Learning, Computer Vision, and Reinforcement Learning.",
-      "Projects included image analysis, GenAI-based NLP pipelines, and model deployment using TensorFlow and PyTorch.",
+      "Projects included image analysis, generative AI NLP pipelines, and model deployment using TensorFlow and PyTorch.",
       "Research focus on Large Language Models and Explainability."
     ]
   },
@@ -31,7 +31,6 @@ export const educationData = [
     degree: "Bachelor of Technology in Information Technology",
     school: "Savitribai Phule Pune University, India",
     details: [
-      "Published research in IEEE Xplore on legal document summarization using transformers (Legal Pegasus, DistilBART).",
       "Developed AI projects involving NLP, computer vision, and tabular classification using Python and PyTorch.",
       "Relevant Coursework: Machine Learning, NLP, Deep Learning, Data Structures, Algorithms, Linear Algebra, Probability & Statistics."
     ]

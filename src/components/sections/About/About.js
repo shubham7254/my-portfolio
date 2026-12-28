@@ -5,16 +5,19 @@ const About = () => (
   <section id="about">
     <div className="statement">
       <h2>I turn messy real-world data into AI for the vehicles people rely on every day.</h2>
-      <div className="signal-field" role="img" aria-label="Fifteen vehicle signals. Fourteen stay steady and one drifts out of pattern." />
+      <div className="signal-field" role="img" aria-label="Fifteen vehicle signals. Fourteen stay steady and one drifts out of pattern.">
+        <span aria-hidden="true">Drifting signal</span>
+      </div>
       <p>Prognostics means spotting the signal that starts to drift before the part fails.</p>
     </div>
 
     <div className="about">
       <img
         src={`${process.env.PUBLIC_URL}/images/portrait.jpg`}
-        width="560"
-        height="680"
-        alt="Shubham Jagtap smiling outdoors in a cream jacket"
+        width="640"
+        height="781"
+        loading="lazy"
+        alt="Shubham Jagtap smiling, in a cream jacket and black shirt"
       />
       <div className="about-text">
         <p>

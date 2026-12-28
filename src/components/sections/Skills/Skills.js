@@ -6,16 +6,10 @@ const Skills = () => (
   <section id="skills" className="band">
     <h2 className="band-title">Skills</h2>
     <dl className="skills">
-      {skillsData.map((group) => (
-        <div key={group.id}>
-          <dt>{group.category}</dt>
-          <dd>
-            <ul>
-              {[...group.skills]
-                .sort((a, b) => b.level - a.level)
-                .map((skill) => <li key={skill.name}>{skill.name}</li>)}
-            </ul>
-          </dd>
+      {skillsData.map(({ category, skills }) => (
+        <div key={category}>
+          <dt>{category}</dt>
+          <dd>{skills.join(', ')}</dd>
         </div>
       ))}
     </dl>
